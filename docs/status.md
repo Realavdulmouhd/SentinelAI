@@ -4,23 +4,27 @@ Updated 2026-11-29.
 
 **Phase:** 0, project establishment.
 
-## Implemented
+## Merged to `main`
 
-- `sentinelai.manifest`: dataset manifest parsing and size/SHA-256 verification; 26 unit tests.
-- `sentinel::ByteReader`: bounds-checked big-endian reader; 6 unit tests, run under ASan and
-  UBSan.
-- CI: Ruff, mypy, pytest on Python 3.11 and 3.13; dependency audit; GCC and Clang builds with
-  warnings as errors; sanitizer build.
+- Plan, architecture, protocol support matrix, ADR-0001 to ADR-0003, related work, workflow,
+  Apache-2.0 licence.
 
 ## In review
 
-- PR #1 (`build/project-skeleton`): the items above, plus documentation corrections separating
-  implemented from planned components.
+- PR #1 (`build/project-skeleton`):
+  - `sentinelai.manifest`: manifest parsing and size/SHA-256 verification; 26 unit tests.
+  - `sentinel::ByteReader`: bounds-checked big-endian reader; 6 unit tests.
+  - CI: Ruff, mypy and pytest on Python 3.11 and 3.13; dependency audit; GCC and Clang builds
+    with warnings as errors; ASan/UBSan build.
+  - Documentation corrections separating implemented from planned components.
+- `feat/packet-decoder`, stacked on PR #1:
+  - `sentinel::decode_ethernet`: rows marked implemented in the protocol support matrix; 19 test
+    cases under GCC, Clang and ASan/UBSan.
+  - libFuzzer target and a 60-second fuzzing job in CI.
 
 ## Planned next
 
-1. Packet decoder for Ethernet, 802.1Q/802.1ad, IPv4, IPv6, TCP, UDP and ICMP, with a libFuzzer
-   target in CI.
+1. Capture reader on libpcap: PCAP and PCAPNG input, link type and timestamp precision checks.
 2. Branch protection on `main` with the CI checks required.
 3. Jira project `SAI`; backlog import; removal of `docs/backlog.md`.
 
