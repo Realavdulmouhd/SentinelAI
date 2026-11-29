@@ -99,3 +99,24 @@ jobs:
       - run: cmake --preset sanitize
       - run: cmake --build --preset sanitize
       - run: ctest --preset sanitize
+
+  cpp-fuzz:
+    name: C++ fuzzing
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CXX: clang++
+    defaults:
+      run:
+        working-directory: cpp
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # libFuzzer and the sanitizer runtimes ship in compiler-rt, which is packaged separately.
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libclang-rt-18-dev ninja-build
+      - run: cmake --preset fuzz
+      - run: cmake --build --preset fuzz
+      - run: python3 fuzz/make_seeds.py build/fuzz/seeds
+      - run: mkdir -p build/fuzz/corpus
+      - run: ./build/fuzz/fuzz_decode -max_total_time=60 -print_final_stats=1 build/fuzz/corpus build/fuzz/seeds
