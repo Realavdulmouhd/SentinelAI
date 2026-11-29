@@ -166,22 +166,19 @@ The report states the match rate and the distribution of differences.
 
 ## 6. Roadmap
 
-Dates are targets and are revised at the end of each phase.
+Revised 2026-11-29 around functional milestones. Each milestone ends with something that runs end
+to end; components improve in later milestones rather than blocking earlier ones.
 
-| Phase | Target | Exit criteria |
+| Milestone | Delivers | State |
 | --- | --- | --- |
-| 0. Establishment | Dec 2026 | Licence, CI on `main`, issue tracker configured, remote build verified |
-| 1. Research and requirements | Jan 2027 | Related work read in full, dataset assessment, requirements, threat model |
-| 2. Data engineering | Feb–Mar 2027 | Manifests and fetch scripts, schema validation, NF-v3 loaded and audited |
-| 3. Detection baseline | Mar 2027 | LR, RF and LightGBM on NF-v3 with grouped splits, first error analysis |
-| 4. Systems engineering | Apr–May 2027 | Extractor processes CIC-IDS2017 and UNSW-NB15 PCAPs; fuzzed; labels aligned; nProbe comparison |
-| 5. Research experiments | Jun–Jul 2027 | C1 and C2 experiments with repeated runs |
-| 6. Detection pipeline | Aug 2027 | Event store, API, analyst interface on replayed captures; C++ inference |
-| 7. Validation | Sep 2027 | C3 benchmarks, integration tests, reproduction from a clean environment |
-| 8. Release | Oct 2027 | v1.0, technical report, archived release with DOI |
-| 9. Publication | Nov 2027 onward | Paper submission to a suitable workshop or student venue |
+| A. Offline detection application | Dataset adapter for CSE-CIC-IDS2018, schema validation, time-blocked splits, logistic regression / random forest / LightGBM baselines, calibration, thresholds, model bundle, detection events, SQLite store, API, console | Implemented; see `docs/status.md` |
+| B. Native network processing | libpcap capture reader, bidirectional flow table, feature computation in C++, flow files consumed by the same pipeline; comparison with CICFlowMeter and nProbe features | Decoder implemented; reader and flow table next |
+| C. Security monitoring | Traffic explorer, alert investigation, analyst review, system health; streaming replay (architecture stage B) | First versions in A; streaming not started |
+| D. Research evaluation | Held-out-day and cross-dataset experiments (C1), alert-budget evaluation (C2), throughput and memory benchmarks (C3), explanation analysis | Held-out-day and feature-ablation runs started |
+| E. Complete integration | PCAP → C++ flows → detection → console, tested end to end on public captures | Not started |
+| F. Release | Verified demonstration, reproducible installation, screenshots, benchmarks, technical report, archived release | Not started |
 
-Phase 3 runs on NF-v3 so that modelling does not wait for the extractor.
+Milestones B, C and D proceed in parallel once A exists.
 
 ## 7. Risks
 
