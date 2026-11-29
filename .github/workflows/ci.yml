@@ -77,7 +77,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends catch2 ninja-build
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends catch2 ninja-build libpcap-dev
       - run: cmake --preset ci
       - run: cmake --build --preset ci
       - run: ctest --preset ci
@@ -95,10 +95,25 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends catch2 ninja-build
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends catch2 ninja-build libpcap-dev
       - run: cmake --preset sanitize
       - run: cmake --build --preset sanitize
       - run: ctest --preset sanitize
+      # Public test captures from the tcpdump project, pinned to one commit.
+      - name: Fetch capture corpus
+        run: |
+          git init -q corpus && cd corpus
+          git remote add origin https://github.com/the-tcpdump-group/tcpdump.git
+          git fetch -q --depth 1 --filter=blob:none origin "$TCPDUMP_COMMIT"
+          git sparse-checkout set tests
+          git checkout -q FETCH_HEAD
+        env:
+          TCPDUMP_COMMIT: 3541bd5d38635e208d7dd47cc6ea2af00dd7ef0c
+      - name: Decode capture corpus under sanitizers
+        run: tools/check_corpus.sh build/sanitize/sentinel-decode-stats corpus/tests
+        env:
+          ASAN_OPTIONS: detect_leaks=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
 
   cpp-fuzz:
     name: C++ fuzzing
@@ -114,7 +129,7 @@ jobs:
         with:
           persist-credentials: false
       # libFuzzer and the sanitizer runtimes ship in compiler-rt, which is packaged separately.
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libclang-rt-18-dev ninja-build
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libclang-rt-18-dev ninja-build libpcap-dev
       - run: cmake --preset fuzz
       - run: cmake --build --preset fuzz
       - run: python3 fuzz/make_seeds.py build/fuzz/seeds
