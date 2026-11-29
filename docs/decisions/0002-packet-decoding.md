@@ -5,9 +5,10 @@
 
 ## Context
 
-The extractor reads captures and decodes Ethernet, IPv4, IPv6, TCP, UDP and ICMP headers from
-untrusted bytes. Feature semantics must be exact and documented: how truncated packets, fragments
-and VLAN tags are treated changes flow counts and byte totals, which matters for C1.
+The planned extractor reads captures and decodes Ethernet, IPv4, IPv6, TCP, UDP and ICMP
+headers from untrusted bytes. Feature semantics must be exact and documented: how truncated
+packets, fragments and VLAN tags are treated changes flow counts and byte totals, which matters
+for C1.
 
 ## Options
 
@@ -30,8 +31,6 @@ Read captures with libpcap. Decode headers with project code limited to the
 - The supported protocol set is small and stable; each header is a fixed layout with a few
   length fields.
 - Owning the decoder makes every counting rule explicit, which C1 depends on.
-- Writing the decoder is part of the project's teaching purpose; the risk is controlled below
-  rather than avoided.
 
 ## Risk controls
 

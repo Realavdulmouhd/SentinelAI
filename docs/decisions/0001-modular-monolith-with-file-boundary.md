@@ -5,9 +5,9 @@
 
 ## Context
 
-SentinelAI has a C++ flow extractor and a Python modelling stack. The research questions operate
-on recorded captures. One developer builds and tests the system on free, intermittently
-available compute.
+SentinelAI is designed as a C++ flow extractor feeding a Python modelling stack. The research
+questions operate on recorded captures. Development and reproduction run on free, intermittently
+available compute, including notebook platforms without persistent state.
 
 ## Options
 

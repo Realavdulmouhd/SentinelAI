@@ -166,7 +166,7 @@ The report states the match rate and the distribution of differences.
 
 ## 6. Roadmap
 
-Targets assume roughly ten hours of work a week alongside study.
+Dates are targets and are revised at the end of each phase.
 
 | Phase | Target | Exit criteria |
 | --- | --- | --- |
@@ -187,7 +187,7 @@ Phase 3 runs on NF-v3 so that modelling does not wait for the extractor.
 
 | Risk | Likelihood | Impact | Mitigation |
 | --- | --- | --- | --- |
-| Free compute quotas shrink | Medium | High | No single platform is required; every pipeline step is resumable |
+| Free compute quotas change | Medium | High | No pipeline step depends on a single platform; every step is resumable |
 | Captures exceed free storage | High | High | Process one capture file at a time; keep compressed flow files only |
 | Label alignment is inaccurate | Medium | High | Report alignment rate; validate against published flow counts; NF-v3 as fallback for C1 |
 | Leakage inflates results | High | High | Grouped and temporal splits; automated leakage tests; identifier features excluded |

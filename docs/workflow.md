@@ -11,6 +11,8 @@
 | Literature notes, sprint reviews, retrospectives | Confluence | Working notes that do not belong to a code revision |
 | Public bug reports and security reports | GitHub Issues and private vulnerability reporting | Reachable by people without Jira access; triaged into Jira |
 
+The Jira project is not yet created; until it is, the seed backlog is `docs/backlog.md`.
+
 Each fact lives in one place. Jira issues link to commits and pull requests through issue keys;
 they do not copy design text from `docs/`. Confluence pages link to repository documents rather
 than duplicating them.
@@ -52,9 +54,8 @@ A pull request description contains:
 3. Known limitations and follow-up issues.
 4. The Jira key.
 
-Until a second engineer joins the project, reviews are self-reviews against the checklist in the
-pull request template, performed after CI passes and recorded in the pull request. They are not
-presented as independent review.
+Pull requests are self-reviewed against the template checklist after CI passes. A self-review is
+recorded as such in the pull request and is not presented as independent review.
 
 ## Definition of Done
 

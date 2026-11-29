@@ -1,6 +1,7 @@
 # Protocol support
 
-Revision 1, 2026-11-29. Status column: *planned* until the decoder implements and tests the row.
+Revision 2, 2026-11-29. *Implemented* means decoded by `sentinel::decode_ethernet` and covered by
+unit tests and the fuzz target. Flow aggregation rules are planned separately.
 
 ## Capture formats
 
@@ -14,9 +15,9 @@ Revision 1, 2026-11-29. Status column: *planned* until the decoder implements an
 
 | Link type | Status | Notes |
 | --- | --- | --- |
-| Ethernet II (`DLT_EN10MB`) | planned | 14-byte header; EtherType ≥ 0x0600 |
-| IEEE 802.1Q and 802.1ad tags | planned | Up to two stacked tags; deeper stacks counted as unsupported |
-| IEEE 802.3 length field with LLC | unsupported | EtherType < 0x0600; counted |
+| Ethernet II (`DLT_EN10MB`) | implemented | 14-byte header; EtherType ≥ 0x0600 |
+| IEEE 802.1Q and 802.1ad tags | implemented | Up to two stacked tags; VLAN IDs recorded; a third tag is reported as unsupported |
+| IEEE 802.3 length field with LLC | unsupported | Type field < 0x0600; reported as unsupported |
 | Linux cooked capture (`DLT_LINUX_SLL`, `SLL2`) | unsupported | Add if a selected dataset requires it |
 | Raw IP (`DLT_RAW`) | unsupported | Add if a selected dataset requires it |
 
@@ -24,10 +25,10 @@ Revision 1, 2026-11-29. Status column: *planned* until the decoder implements an
 
 | Protocol | Status | Rules |
 | --- | --- | --- |
-| IPv4 | planned | Version 4; IHL ≥ 5; header length ≤ captured bytes; total length ≥ header length. Options skipped, not parsed. Header checksum not verified because checksum offload makes captured values unreliable. |
-| IPv4 fragments | planned, limited | No reassembly. First fragments contribute their transport header; non-first fragments are counted per flow by addresses and protocol without ports. |
-| IPv6 | planned | Fixed 40-byte header. Extension headers walked: Hop-by-Hop, Routing, Fragment, Destination Options, with a limit on the number of headers to bound work on hostile input. |
-| IPv6 fragments | planned, limited | Same policy as IPv4 |
+| IPv4 | implemented | Version 4; IHL ≥ 5; header length ≤ captured bytes; header length ≤ total length ≤ frame length. Options skipped, not parsed. Header checksum not verified because checksum offload makes captured values unreliable. |
+| IPv4 fragments | implemented, limited | No reassembly. First fragments yield their transport header; a first fragment too short for that header is malformed (RFC 1858). Non-first fragments carry no ports; their flow assignment is planned. |
+| IPv6 | implemented | Fixed 40-byte header; payload length checked against the frame. Extension headers walked: Hop-by-Hop, Routing, Fragment, Destination Options, at most eight. AH, ESP and other next-header values end the walk and become the packet's protocol. Jumbograms are unsupported. |
+| IPv6 fragments | implemented, limited | Same policy as IPv4. Atomic fragments are treated as unfragmented (RFC 6946). |
 | ARP | unsupported | Counted |
 | Tunnels (GRE, IP-in-IP, VXLAN, MPLS) | unsupported | Counted; the outer header is not treated as a flow |
 
@@ -35,15 +36,16 @@ Revision 1, 2026-11-29. Status column: *planned* until the decoder implements an
 
 | Protocol | Status | Rules |
 | --- | --- | --- |
-| TCP | planned | Data offset ≥ 5 and within captured bytes; flags, window and sequence numbers recorded; options not parsed initially |
-| UDP | planned | Length field checked against IP payload length |
-| ICMP, ICMPv6 | planned | Type and code recorded; type and code form the flow key in place of ports |
-| SCTP and others | unsupported | Flow keyed by addresses and protocol number only |
+| TCP | implemented | 5 ≤ data offset, header within the IP payload and the captured bytes; flags, window and sequence numbers recorded; options skipped |
+| UDP | implemented | 8 ≤ length ≤ IP payload length for unfragmented datagrams; payload length taken from the UDP length field |
+| ICMP, ICMPv6 | implemented | Type and code recorded; only ICMP over IPv4 and ICMPv6 over IPv6 are decoded. Type and code will replace ports in the flow key. |
+| SCTP and others | not decoded | Addresses and protocol number recorded; no transport fields |
 
 ## Length semantics
 
 Captured length (`caplen`) can be shorter than the original packet length because of the
-capture's snap length. The decoder reads headers only from captured bytes, but payload and
-packet sizes used as features come from the IP and transport length fields, so a short snap
-length still yields correct byte counts provided the headers themselves were captured. A header that extends past `caplen` marks the packet as
-truncated: it is counted and excluded from flow features.
+capture's snap length. Headers are read only from captured bytes, but payload and packet sizes
+used as features come from the IP and transport length fields, so a short snap length still
+yields correct byte counts provided the headers themselves were captured. A header that extends
+past `caplen` marks the packet as truncated; truncated packets are counted and excluded from flow
+features.

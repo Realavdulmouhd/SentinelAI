@@ -1,6 +1,7 @@
 # Architecture
 
-Revision 2, 2026-11-29.
+Revision 3, 2026-11-29. Design specification. Implementation status is tracked in the component
+table below and in [status](status.md).
 
 ## 1. Structure
 
@@ -30,17 +31,18 @@ flowchart LR
     F -.->|stage C| I
 ```
 
-| Component | Language | Responsibility |
-| --- | --- | --- |
-| Capture reader | C++ | Read PCAP and PCAPNG through libpcap; report link type, snap length and timestamp precision |
-| Packet decoder | C++ | Decode supported headers from untrusted bytes ([protocol support](protocol-support.md)) |
-| Flow table | C++ | Bidirectional aggregation keyed by canonical 5-tuple; active and idle expiry; bounded memory |
-| Feature computation | C++ | Per-flow features defined in the feature specification |
-| Schema validation | Python | Reject files whose schema version, column types or value ranges are wrong |
-| Label alignment | Python | Map dataset ground truth to flows; report unmatched and ambiguous flows |
-| Split builder | Python | Grouped, temporal and cross-dataset partitions |
-| Training, calibration, evaluation | Python | Models, calibrators, thresholds, metrics, experiment records |
-| Event builder | Python | Detection events with score, verdict, attributions and model version |
+| Component | Language | Responsibility | State |
+| --- | --- | --- | --- |
+| Capture reader | C++ | Read PCAP and PCAPNG through libpcap; report link type, snap length and timestamp precision | Planned |
+| Packet decoder | C++ | Decode supported headers from untrusted bytes ([protocol support](protocol-support.md)) | Implemented ([protocol support](protocol-support.md)) |
+| Flow table | C++ | Bidirectional aggregation keyed by canonical 5-tuple; active and idle expiry; bounded memory | Planned |
+| Feature computation | C++ | Per-flow features defined in the feature specification | Planned |
+| Dataset manifest verification | Python | Check downloaded files against recorded sizes and SHA-256 digests | Implemented |
+| Schema validation | Python | Reject files whose schema version, column types or value ranges are wrong | Planned |
+| Label alignment | Python | Map dataset ground truth to flows; report unmatched and ambiguous flows | Planned |
+| Split builder | Python | Grouped, temporal and cross-dataset partitions | Planned |
+| Training, calibration, evaluation | Python | Models, calibrators, thresholds, metrics, experiment records | Planned |
+| Event builder | Python | Detection events with score, verdict, attributions and model version | Planned |
 
 ## 2. Flow file contract
 
@@ -64,25 +66,25 @@ Rules:
 
 ## 3. Limits of the offline design
 
-The initial system is a batch tool. It can:
+Stage A is a batch design. It will:
 
 - process recorded captures of any size one file at a time, with memory bounded by the number of
   concurrently active flows rather than the size of the capture;
 - reproduce identical output from identical input and configuration;
 - score flows after extraction and produce detection events for later review.
 
-It cannot:
+It will not:
 
 - detect anything while traffic is being captured;
 - detect an attack before the attack's flows expire. A flow is emitted when its idle or active
   timeout fires or the connection terminates, so detection latency is bounded below by the
   timeout configuration, independent of model speed;
 - recover partial results from a crashed run (the run is repeated instead);
-- apply backpressure: there is no consumer running alongside the producer;
+- apply backpressure, because no consumer runs alongside the producer;
 - guarantee capture completeness. Packet loss at the capture point is invisible to the extractor
   except through TCP sequence gaps, which are counted but not repaired.
 
-These limits are acceptable for the research questions, which all operate on recorded data.
+These limits do not affect the research questions, which all operate on recorded data.
 
 ## 4. Progression to near-real-time detection
 
@@ -90,11 +92,11 @@ Three stages. Each stage is entered only when its criteria are met and measured.
 
 | Stage | Data path | Entry criteria |
 | --- | --- | --- |
-| A. Offline | PCAP file → flow files → batch scoring | Current design |
+| A. Offline | PCAP file → flow files → batch scoring | Initial target |
 | B. Streaming replay | Extractor writes completed flows as newline-delimited records to a pipe or Unix socket; a Python scorer consumes them | Extractor sustains a documented packet rate on replayed captures; scorer keeps up at the same rate; end-to-end latency measured from flow completion to event |
 | C. In-process inference | Extractor scores completed flows with ONNX Runtime and emits events; Python consumes events only | ONNX scores match Python scores within a stated tolerance on the test partition; C++ path outperforms stage B on throughput or latency |
 
-Stage B design constraints, recorded now so that stage A does not preclude them:
+Stage B constraints that stage A must not preclude:
 
 - A pipe gives backpressure for free: when the scorer falls behind, the extractor blocks on write.
   For live capture this moves loss to the kernel capture buffer, where libpcap reports drop
