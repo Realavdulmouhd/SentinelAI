@@ -49,7 +49,8 @@ class TrainConfig:
 
 
 def _signed_log1p(x: np.ndarray) -> np.ndarray:
-    return np.sign(x) * np.log1p(np.abs(x))
+    scaled: np.ndarray = np.sign(x) * np.log1p(np.abs(x))
+    return scaled
 
 
 def _subsample(n: int, limit: int, rng: np.random.Generator) -> np.ndarray:
