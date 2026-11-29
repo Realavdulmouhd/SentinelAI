@@ -17,7 +17,8 @@ Phase 0, project establishment.
 | --- | --- |
 | Dataset manifest verifier (`sentinelai.manifest`) | Implemented, unit-tested |
 | Bounds-checked byte reader (`cpp/include/sentinel/byte_reader.hpp`) | Implemented, unit-tested, sanitizer builds in CI |
-| Packet decoder, flow extractor, models, event pipeline | Planned |
+| Packet decoder (`cpp/src/decode.cpp`): Ethernet, VLAN, IPv4, IPv6, TCP, UDP, ICMP | Implemented, unit-tested, fuzzed in CI |
+| Capture reader, flow table, feature computation, models, event pipeline | Planned |
 
 The planned system will process recorded captures offline. It is not a real-time intrusion detection
 system; the [architecture document](docs/architecture.md) defines the measurements required before
