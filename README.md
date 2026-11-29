@@ -1,21 +1,27 @@
 # SentinelAI
 
-SentinelAI is a flow-level network intrusion detection research system. A C++ extractor turns
-packet captures into bidirectional flow records with a documented feature schema. Python
-components train and evaluate classifiers on those records and emit detection events with
-calibrated scores and feature attributions.
+SentinelAI is a flow-level network intrusion detection research system under development. The
+design has a C++ extractor that converts packet captures into bidirectional flow records with a
+documented feature schema, and Python components that train and evaluate classifiers on those
+records and emit detection events with calibrated scores and feature attributions.
 
-The research question behind the project is how flow classifiers behave outside the conditions
-they were trained in: on traffic from a different network, on features produced by a different
-extractor, and at the alert volumes a real monitoring team would face.
+The research focus is how flow classifiers behave outside their training conditions: on traffic
+from a different network, on features produced by a different extractor, and at realistic alert
+volumes.
 
 ## Status
 
-Phase 0, project establishment. The repository contains build infrastructure, a dataset manifest
-verifier and the first decoder primitive; no extraction or detection code exists yet. The system
-processes recorded captures offline; it is not a real-time intrusion detection system, and the
-[architecture document](docs/architecture.md) states the conditions it must meet before it can be
-described as near-real-time.
+Phase 0, project establishment.
+
+| Component | State |
+| --- | --- |
+| Dataset manifest verifier (`sentinelai.manifest`) | Implemented, unit-tested |
+| Bounds-checked byte reader (`cpp/include/sentinel/byte_reader.hpp`) | Implemented, unit-tested, sanitizer builds in CI |
+| Packet decoder, flow extractor, models, event pipeline | Planned |
+
+The planned system will process recorded captures offline. It is not a real-time intrusion detection
+system; the [architecture document](docs/architecture.md) defines the measurements required before
+it can be described as near-real-time.
 
 | Document | Contents |
 | --- | --- |
@@ -51,10 +57,9 @@ and a dependency audit, on every pull request.
 
 ## Data handling
 
-SentinelAI processes public research datasets and traffic captured on networks the author owns or
-is authorised to monitor. The extractor records flow metadata and does not retain packet payloads.
-Datasets are never committed to this repository; `data/manifests/` will record their sources and
-checksums.
+SentinelAI processes public research datasets and authorised network captures. The planned
+extractor will retain flow metadata, not packet payloads. Raw datasets and PCAP files remain
+outside the repository; dataset sources and checksums will be recorded in `data/manifests/`.
 
 ## Licence
 

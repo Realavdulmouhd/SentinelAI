@@ -1,7 +1,8 @@
 # Security policy
 
-SentinelAI is a research prototype and has no supported release yet. Security reports are still
-welcome, particularly for the packet decoder, which parses untrusted input.
+SentinelAI is a research prototype without a supported release. Reports concerning code that
+parses untrusted input are the most relevant: currently the dataset manifest parser, and the packet
+decoder once implemented.
 
 Report vulnerabilities through GitHub's private vulnerability reporting: the **Security** tab of
 this repository, then **Report a vulnerability**. Do not open a public issue for a suspected
