@@ -81,3 +81,26 @@ def test_holdout_date_puts_whole_day_in_test(tmp_path: Path) -> None:
     assert set(partition[dates == "2018-02-14"]) == {splits.TRAIN, splits.VALIDATION}
     with pytest.raises(ValueError, match="holdout"):
         splits.assign(frame, splits.SplitConfig(holdout_date="2019-01-01"))
+
+
+def test_training_reports_categories_unseen_in_training(tmp_path: Path) -> None:
+    from sentinelai import training
+
+    from .conftest import write_csv
+
+    day1, _ = cicids2018.load(write_csv(tmp_path / "a.csv", n=4000, seed=2, defects=False))
+    day2 = day1.copy()
+    day2["timestamp"] = day2["timestamp"] + np.timedelta64(1, "D")
+    day2.loc[day2[schema.CATEGORY] != schema.BENIGN, schema.CATEGORY] = "web_attack"
+    frame = pd.concat([day1, day2], ignore_index=True)
+    config = training.TrainConfig(
+        split=splits.SplitConfig(holdout_date="2018-02-15"),
+        include_random_forest=False,
+        threads=2,
+    )
+    record = training.train(frame, tmp_path / "bundle", config, {"name": "synthetic"})
+    assert record["split"]["method"] == "holdout_day"
+    assert record["split"]["holdout_date"] == "2018-02-15"
+    assert record["categorizer"]["test_unseen_categories"] == ["web_attack"]
+    assert record["categorizer"]["test_support"] == 0
+    assert "test_macro_f1" not in record["categorizer"]
