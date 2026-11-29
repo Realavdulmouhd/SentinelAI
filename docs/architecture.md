@@ -37,12 +37,22 @@ flowchart LR
 | Packet decoder | C++ | Decode supported headers from untrusted bytes ([protocol support](protocol-support.md)) | Implemented ([protocol support](protocol-support.md)) |
 | Flow table | C++ | Bidirectional aggregation keyed by canonical 5-tuple; active and idle expiry; bounded memory | Planned |
 | Feature computation | C++ | Per-flow features defined in the feature specification | Planned |
+| Dataset adapter | Python | Convert published flow files (CSE-CIC-IDS2018) into the schema; report cleaning counts | Implemented (`sentinelai.datasets.cicids2018`) |
 | Dataset manifest verification | Python | Check downloaded files against recorded sizes and SHA-256 digests | Implemented |
-| Schema validation | Python | Reject files whose schema version, column types or value ranges are wrong | Planned |
-| Label alignment | Python | Map dataset ground truth to flows; report unmatched and ambiguous flows | Planned |
-| Split builder | Python | Grouped, temporal and cross-dataset partitions | Planned |
-| Training, calibration, evaluation | Python | Models, calibrators, thresholds, metrics, experiment records | Planned |
-| Event builder | Python | Detection events with score, verdict, attributions and model version | Planned |
+| Schema validation | Python | Reject files whose schema version, column types or value ranges are wrong | Implemented for the CICFlowMeter schema (`sentinelai.schema`) |
+| Label alignment | Python | Map dataset ground truth to flows; report unmatched and ambiguous flows | Planned (processed CSE-CIC-IDS2018 files carry labels already) |
+| Split builder | Python | Grouped, temporal and cross-dataset partitions | Time-blocked and held-out-day splits implemented; cross-dataset planned |
+| Training, calibration, evaluation | Python | Models, calibrators, thresholds, metrics, experiment records | Implemented (`sentinelai.training`, `sentinelai.evaluation`) |
+| Event builder | Python | Detection events with score, verdict, attributions and model version | Implemented (`sentinelai.detection`) |
+| Event store | Python, SQLite | Runs, flows, events, reviews and experiments with numbered migrations | Implemented (`sentinelai.store`) |
+| API | Python | FastAPI routes under `/api/v1`, OpenAPI at `/docs` | Implemented (`sentinelai.api`) |
+| Console | TypeScript | React interface over the API or a static snapshot | Implemented (`frontend/`) |
+
+Until the C++ extractor produces flow files, the dataset adapter feeds the pipeline in its place.
+Both produce frames that pass the same schema validation, so the detector, store, API and console
+do not change when the extractor replaces the adapter. The extractor's flows will not match
+CICFlowMeter's feature definitions exactly; models trained on CICFlowMeter features must be
+retrained or evaluated for transfer before they score extractor output.
 
 ## 2. Flow file contract
 
