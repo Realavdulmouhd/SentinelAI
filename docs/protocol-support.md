@@ -7,15 +7,18 @@ unit tests and the fuzz target. Flow aggregation rules are planned separately.
 
 | Format | Status | Notes |
 | --- | --- | --- |
-| PCAP, microsecond timestamps | planned | Through libpcap |
-| PCAP, nanosecond timestamps | planned | Precision recorded in run metadata |
-| PCAPNG | planned | libpcap reads single-interface files; multiple interfaces with different link types are rejected |
+| PCAP, microsecond timestamps | implemented | Read through libpcap and scaled to nanoseconds |
+| PCAP, nanosecond timestamps | implemented | Read without loss |
+| PCAPNG | implemented | Read through libpcap; 33 of the 46 PCAPNG files in the tcpdump test corpus use Ethernet and are read, the rest are rejected for their link type |
+| Cut-off files | implemented | Reading stops at the last complete record and reports `truncated_file` |
+| Timestamp regressions | implemented | Counted per capture; records are kept in file order |
 
 ## Link layer
 
 | Link type | Status | Notes |
 | --- | --- | --- |
-| Ethernet II (`DLT_EN10MB`) | implemented | 14-byte header; EtherType ≥ 0x0600 |
+| Ethernet II (`DLT_EN10MB`) | implemented | The only link type the capture reader accepts; files with any other link type are rejected when opened. |
+| Ethernet II header | implemented | 14-byte header; EtherType ≥ 0x0600 |
 | IEEE 802.1Q and 802.1ad tags | implemented | Up to two stacked tags; VLAN IDs recorded; a third tag is reported as unsupported |
 | IEEE 802.3 length field with LLC | unsupported | Type field < 0x0600; reported as unsupported |
 | Linux cooked capture (`DLT_LINUX_SLL`, `SLL2`) | unsupported | Add if a selected dataset requires it |
