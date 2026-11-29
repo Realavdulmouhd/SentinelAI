@@ -19,6 +19,17 @@
       }
     },
     {
+      "name": "fuzz",
+      "inherits": "dev",
+      "binaryDir": "${sourceDir}/build/fuzz",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "SENTINEL_WERROR": "ON",
+        "SENTINEL_FUZZ": "ON",
+        "SENTINEL_BUILD_TESTS": "OFF"
+      }
+    },
+    {
       "name": "sanitize",
       "inherits": "dev",
       "binaryDir": "${sourceDir}/build/sanitize",
@@ -31,7 +42,8 @@
   "buildPresets": [
     { "name": "dev", "configurePreset": "dev" },
     { "name": "ci", "configurePreset": "ci" },
-    { "name": "sanitize", "configurePreset": "sanitize" }
+    { "name": "sanitize", "configurePreset": "sanitize" },
+    { "name": "fuzz", "configurePreset": "fuzz" }
   ],
   "testPresets": [
     {

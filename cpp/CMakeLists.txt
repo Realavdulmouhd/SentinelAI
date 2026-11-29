@@ -9,6 +9,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 option(SENTINEL_WERROR "Treat compiler warnings as errors" OFF)
 option(SENTINEL_SANITIZE "Build with AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
 option(SENTINEL_BUILD_TESTS "Build unit tests" ON)
+option(SENTINEL_FUZZ "Build libFuzzer targets (Clang only)" OFF)
 
 add_library(sentinel_warnings INTERFACE)
 target_compile_options(sentinel_warnings INTERFACE
@@ -16,16 +17,29 @@ target_compile_options(sentinel_warnings INTERFACE
     -Wold-style-cast -Wnon-virtual-dtor -Wnull-dereference -Wdouble-promotion
     $<$<BOOL:${SENTINEL_WERROR}>:-Werror>)
 
-if(SENTINEL_SANITIZE)
+if(SENTINEL_FUZZ)
+    if(NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+        message(FATAL_ERROR "SENTINEL_FUZZ requires Clang")
+    endif()
+    add_compile_options(-fsanitize=fuzzer-no-link,address,undefined -fno-sanitize-recover=all
+                        -fno-omit-frame-pointer)
+elseif(SENTINEL_SANITIZE)
     # -fno-sanitize-recover makes the first UBSan report fail the test instead of only printing.
     add_compile_options(-fsanitize=address,undefined -fno-sanitize-recover=all
                         -fno-omit-frame-pointer)
     add_link_options(-fsanitize=address,undefined)
 endif()
 
-add_library(sentinel_core INTERFACE)
-target_include_directories(sentinel_core INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include)
-target_compile_features(sentinel_core INTERFACE cxx_std_20)
+add_library(sentinel_core STATIC src/decode.cpp)
+target_include_directories(sentinel_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_compile_features(sentinel_core PUBLIC cxx_std_20)
+target_link_libraries(sentinel_core PRIVATE sentinel_warnings)
+
+if(SENTINEL_FUZZ)
+    add_executable(fuzz_decode fuzz/fuzz_decode.cpp)
+    target_link_libraries(fuzz_decode PRIVATE sentinel_core sentinel_warnings)
+    target_link_options(fuzz_decode PRIVATE -fsanitize=fuzzer,address,undefined)
+endif()
 
 if(SENTINEL_BUILD_TESTS)
     enable_testing()
@@ -41,7 +55,7 @@ if(SENTINEL_BUILD_TESTS)
     endif()
     include(Catch)
 
-    add_executable(sentinel_tests tests/test_byte_reader.cpp)
+    add_executable(sentinel_tests tests/test_byte_reader.cpp tests/test_decode.cpp)
     target_link_libraries(sentinel_tests PRIVATE sentinel_core sentinel_warnings Catch2::Catch2WithMain)
     catch_discover_tests(sentinel_tests)
 endif()

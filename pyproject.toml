@@ -38,7 +38,7 @@ select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "PT", "S"]
 [tool.mypy]
 strict = true
 python_version = "3.11"
-files = ["src", "tests"]
+files = ["src", "tests", "cpp/fuzz"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
