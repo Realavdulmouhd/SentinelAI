@@ -4,34 +4,31 @@ Updated 2026-11-29.
 
 **Phase:** 0, project establishment.
 
-## Done
+## Implemented
 
-- Repository foundation on `main`: plan, architecture, protocol support matrix, ADR-0001 to
-  ADR-0003, related-work list, workflow, Apache-2.0 licence.
+- `sentinelai.manifest`: dataset manifest parsing and size/SHA-256 verification; 26 unit tests.
+- `sentinel::ByteReader`: bounds-checked big-endian reader; 6 unit tests, run under ASan and
+  UBSan.
+- CI: Ruff, mypy, pytest on Python 3.11 and 3.13; dependency audit; GCC and Clang builds with
+  warnings as errors; sanitizer build.
 
 ## In review
 
-- `build/project-skeleton`: Python package with dataset manifest verification; C++ project with
-  a bounds-checked byte reader; CI for lint, types, tests, warnings-as-errors builds, sanitizers
-  and dependency audit.
+- PR #1 (`build/project-skeleton`): the items above, plus documentation corrections separating
+  implemented from planned components.
 
-## Findings
+## Planned next
 
-- TOML basic strings decode escape sequences, so a manifest path written as `"a\b"` arrives as
-  `a` followed by a backspace. The manifest parser now rejects control characters in paths, with
-  a regression test.
+1. Packet decoder for Ethernet, 802.1Q/802.1ad, IPv4, IPv6, TCP, UDP and ICMP, with a libFuzzer
+   target in CI.
+2. Branch protection on `main` with the CI checks required.
+3. Jira project `SAI`; backlog import; removal of `docs/backlog.md`.
 
-## Pending decisions
+## Open questions
 
-- Jira and Confluence site creation; backlog import.
+- Unit of "traffic traces" in Engelen et al. (2021); requires the full text.
+- Licence terms of CIC-IDS2017, CTU-13 and NF-v3; require the publishers' pages.
 
 ## Blockers
 
 None.
-
-## Next
-
-1. Merge the project skeleton.
-2. Configure branch protection with the CI checks as required status checks.
-3. Import the backlog into Jira and delete `docs/backlog.md`.
-4. Packet decoder: Ethernet, VLAN, IPv4, IPv6, TCP, UDP, ICMP, with a libFuzzer target in CI.

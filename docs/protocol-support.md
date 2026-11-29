@@ -43,7 +43,8 @@ Revision 1, 2026-11-29. Status column: *planned* until the decoder implements an
 ## Length semantics
 
 Captured length (`caplen`) can be shorter than the original packet length because of the
-capture's snap length. The decoder reads headers only from captured bytes, but payload and
-packet sizes used as features come from the IP and transport length fields, so a short snap
-length still yields correct byte counts provided the headers themselves were captured. A header that extends past `caplen` marks the packet as
-truncated: it is counted and excluded from flow features.
+capture's snap length. Headers are read only from captured bytes, but payload and packet sizes
+used as features come from the IP and transport length fields, so a short snap length still
+yields correct byte counts provided the headers themselves were captured. A header that extends
+past `caplen` marks the packet as truncated; truncated packets are counted and excluded from flow
+features.

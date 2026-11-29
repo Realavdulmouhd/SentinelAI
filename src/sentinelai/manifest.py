@@ -5,15 +5,15 @@ A manifest is a TOML file:
     schema = 1
 
     [dataset]
-    name = "UNSW-NB15"
-    source = "https://research.unsw.edu.au/projects/unsw-nb15-dataset"
-    terms = "Academic research use; cite the authors' papers."
+    name = "example"
+    source = "https://example.org/dataset"
+    terms = "Research use with citation."
     retrieved = 2026-12-01
 
     [[files]]
-    path = "CSV Files/UNSW-NB15_1.csv"
-    size = 161_385_160
-    sha256 = "..."
+    path = "flows/day1.csv"
+    size = 1048576
+    sha256 = "<64 hexadecimal characters>"
 
 File paths are relative to a data root chosen at verification time. Manifests are committed to
 the repository; the files they describe are not.

@@ -44,8 +44,7 @@ Each dependency's licence is checked again when it is added.
   until each dataset's terms have been confirmed to allow it.
 - **Trained models.** Models trained on restricted datasets may carry those restrictions. They
   are not released without a per-dataset review, recorded in the model card.
-- **Captures from the author's own networks.** Never published; they may contain third-party
-  metadata.
+- **Private captures.** Never published; they may contain third-party metadata.
 
 ## Revisit when
 
