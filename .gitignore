@@ -1,0 +1,43 @@
+# Datasets and captures never enter Git. Provenance lives in data/manifests/.
+data/raw/
+data/interim/
+data/processed/
+*.pcap
+*.pcapng
+*.pcap.gz
+*.parquet
+*.csv.gz
+
+# Model artifacts are rebuilt from tracked configs.
+models/
+*.onnx
+*.joblib
+*.pkl
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+dist/
+*.egg-info/
+.ipynb_checkpoints/
+
+# C++
+build/
+cmake-build-*/
+compile_commands.json
+
+# Local configuration and secrets
+.env
+*.local.yaml
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
