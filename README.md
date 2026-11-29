@@ -11,7 +11,8 @@ extractor, and at the alert volumes a real monitoring team would face.
 
 ## Status
 
-Phase 0, project establishment. No extraction or detection code has been released yet. The system
+Phase 0, project establishment. The repository contains build infrastructure, a dataset manifest
+verifier and the first decoder primitive; no extraction or detection code exists yet. The system
 processes recorded captures offline; it is not a real-time intrusion detection system, and the
 [architecture document](docs/architecture.md) states the conditions it must meet before it can be
 described as near-real-time.
@@ -25,6 +26,28 @@ described as near-real-time.
 | [docs/decisions/](docs/decisions/) | Architecture Decision Records |
 | [docs/status.md](docs/status.md) | Current phase, open work, blockers |
 | [docs/journal.md](docs/journal.md) | Engineering journal |
+
+## Build and test
+
+Requirements: Python 3.11 or later with [uv](https://docs.astral.sh/uv/); CMake 3.25 or later,
+Ninja, and GCC 13 or Clang 18. Catch2 3.4 is used if installed, otherwise fetched at configure
+time.
+
+```bash
+uv sync --locked
+uv run pytest
+```
+
+```bash
+cd cpp
+cmake --preset dev
+cmake --build --preset dev
+ctest --preset dev
+```
+
+The `ci` preset adds `-Werror`; the `sanitize` preset builds with AddressSanitizer and
+UndefinedBehaviorSanitizer. [CI](.github/workflows/ci.yml) runs both, together with Ruff, mypy
+and a dependency audit, on every pull request.
 
 ## Data handling
 
