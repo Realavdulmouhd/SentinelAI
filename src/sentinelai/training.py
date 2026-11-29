@@ -258,17 +258,20 @@ def train(
             callbacks=[lgb.early_stopping(20, verbose=False)],
         )
         known = test_attacks[test_attacks[schema.CATEGORY].isin(categories)]
-        predicted = np.asarray(categorizer.predict(known[features].to_numpy(np.float32))).argmax(1)
-        truth = known[schema.CATEGORY].map(index).to_numpy()
-        categorizer_record.update(
-            {
-                "test_macro_f1": float(f1_score(truth, predicted, average="macro")),
-                "test_confusion": confusion_matrix(
-                    truth, predicted, labels=list(range(len(categories)))
-                ).tolist(),
-                "test_support": len(known),
-            }
+        # Categories absent from training (for example on a held-out day) cannot be predicted;
+        # they are reported instead of scored.
+        categorizer_record["test_unseen_categories"] = sorted(
+            set(test_attacks[schema.CATEGORY]) - set(categories)
         )
+        categorizer_record["test_support"] = len(known)
+        if len(known):
+            probabilities = np.asarray(categorizer.predict(known[features].to_numpy(np.float32)))
+            predicted = probabilities.reshape(len(known), len(categories)).argmax(axis=1)
+            truth = known[schema.CATEGORY].map(index).to_numpy()
+            categorizer_record["test_macro_f1"] = float(f1_score(truth, predicted, average="macro"))
+            categorizer_record["test_confusion"] = confusion_matrix(
+                truth, predicted, labels=list(range(len(categories)))
+            ).tolist()
 
     benign_train = train_df[train_df[schema.CATEGORY] == schema.BENIGN][features]
     reference = {
@@ -326,7 +329,8 @@ def train(
             "split": asdict(config.split),
         },
         "split": {
-            "method": "time_blocked",
+            "method": "holdout_day" if config.split.holdout_date else "time_blocked",
+            "holdout_date": config.split.holdout_date,
             "partitions": {name: partition_summary(part) for name, part in parts.items()},
         },
         "features": {
