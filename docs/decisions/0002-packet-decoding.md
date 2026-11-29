@@ -6,8 +6,9 @@
 ## Context
 
 The planned extractor reads captures and decodes Ethernet, IPv4, IPv6, TCP, UDP and ICMP
-headers from untrusted bytes. Feature semantics must be exact and documented: how truncated packets, fragments
-and VLAN tags are treated changes flow counts and byte totals, which matters for C1.
+headers from untrusted bytes. Feature semantics must be exact and documented: how truncated
+packets, fragments and VLAN tags are treated changes flow counts and byte totals, which matters
+for C1.
 
 ## Options
 
