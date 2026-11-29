@@ -215,6 +215,7 @@ export interface Experiment {
   config: Record<string, unknown>;
   split: {
     method: string;
+    holdout_date?: string | null;
     partitions: Record<string, { rows: number; categories: Record<string, number> }>;
   };
   features: { used: string[]; dropped_constant: string[] };
@@ -226,6 +227,7 @@ export interface Experiment {
     test_macro_f1?: number;
     test_confusion?: number[][];
     test_support?: number;
+    test_unseen_categories?: string[];
   };
   resources: { total_seconds: number; peak_rss_mb: number };
   environment: {

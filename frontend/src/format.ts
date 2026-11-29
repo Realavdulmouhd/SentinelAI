@@ -28,6 +28,8 @@ export function pct(x: number | null | undefined, digits = 1): string {
 
 export function fixed(x: number | null | undefined, digits = 3): string {
   if (x === null || x === undefined || Number.isNaN(x)) return "–";
+  // Thresholds near zero would print as 0.000; scientific notation keeps them distinguishable.
+  if (x !== 0 && Math.abs(x) < 10 ** -digits) return x.toExponential(1);
   return x.toFixed(digits);
 }
 

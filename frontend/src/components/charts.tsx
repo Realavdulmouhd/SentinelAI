@@ -176,6 +176,9 @@ export function Timeline({
   const iw = W * 2 - PAD.left - PAD.right;
   const ih = 150;
   const max = Math.max(...points.map((p) => p.flows), 1);
+  // Bucket sizes span several orders of magnitude (a DoS burst against quiet hours), so bar
+  // height uses a log scale; alerts and uncertain flows fill their share of each bar linearly.
+  const height = (v: number) => (Math.log10(1 + v) / Math.log10(1 + max)) * ih;
   const bw = Math.max(iw / Math.max(points.length, 1) - 1, 1);
   const first = points[0]?.bucket ?? 0;
   const last = points[points.length - 1]?.bucket ?? 0;
@@ -183,19 +186,19 @@ export function Timeline({
   return (
     <svg viewBox={`0 0 ${W * 2} ${ih + 36}`} role="img" aria-label={ariaLabel} style={{ width: "100%" }}>
       <g transform={`translate(${PAD.left},8)`}>
-        {[0, 0.5, 1].map((t) => (
+        {[1, 10, 100, 1000, 10000, 100000, 1000000].filter((t) => t <= max).map((t) => (
           <g key={t}>
-            <line x1={0} x2={iw} y1={ih * (1 - t)} y2={ih * (1 - t)} stroke="var(--border)" />
-            <text x={-6} y={ih * (1 - t) + 3} textAnchor="end">
-              {compact(max * t)}
+            <line x1={0} x2={iw} y1={ih - height(t)} y2={ih - height(t)} stroke="var(--border)" />
+            <text x={-6} y={ih - height(t) + 3} textAnchor="end">
+              {compact(t)}
             </text>
           </g>
         ))}
         {points.map((p, i) => {
           const x = i * (bw + 1);
-          const h = (p.flows / max) * ih;
-          const ha = (p.alerts / max) * ih;
-          const hu = (p.uncertain / max) * ih;
+          const h = height(p.flows);
+          const ha = p.flows ? (p.alerts / p.flows) * h : 0;
+          const hu = p.flows ? (p.uncertain / p.flows) * h : 0;
           return (
             <g key={p.bucket}>
               <title>{`${time(p.bucket)}  flows ${p.flows}  alerts ${p.alerts}  uncertain ${p.uncertain}`}</title>

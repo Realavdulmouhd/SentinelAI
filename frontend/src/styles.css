@@ -49,7 +49,11 @@ h3 { font-size: 12px; font-weight: 600; margin: 0 0 8px; color: var(--text-muted
 .faint { color: var(--text-faint); }
 
 /* Layout */
-.shell { display: grid; grid-template-columns: 208px 1fr; min-height: 100%; }
+.shell {
+  display: grid; grid-template-columns: 208px 1fr; min-height: 100%;
+  /* Paints the sidebar column to the bottom of long pages, past the sticky sidebar itself. */
+  background: linear-gradient(to right, var(--panel) 207px, var(--border) 207px 208px, var(--bg) 208px);
+}
 .sidebar {
   background: var(--panel);
   border-right: 1px solid var(--border);
@@ -168,9 +172,12 @@ dl.kv dd { margin: 0; font-family: var(--font-mono); overflow-wrap: anywhere; }
 .bar-track { height: 8px; background: var(--panel-raised); border-radius: 2px; overflow: hidden; }
 .bar-fill { height: 100%; background: var(--accent); }
 
-.score-meter { position: relative; height: 10px; background: var(--panel-raised); border-radius: 2px; margin: 18px 0 6px; }
+.score-meter { position: relative; height: 10px; background: var(--panel-raised); border-radius: 2px; margin: 18px 0 22px; }
 .score-meter .fill { position: absolute; inset: 0 auto 0 0; border-radius: 2px; }
 .score-meter .tick { position: absolute; top: -6px; bottom: -6px; width: 2px; background: var(--text); }
+.score-meter .tick.below span { top: auto; bottom: -16px; }
+.score-meter .tick.start span { left: 0; transform: none; }
+.score-meter .tick.end span { left: auto; right: 0; transform: none; }
 .score-meter .tick span { position: absolute; top: -16px; left: 50%; transform: translateX(-50%); font-size: 10px; color: var(--text-muted); white-space: nowrap; }
 
 .empty { padding: 28px; text-align: center; color: var(--text-muted); border: 1px dashed var(--border-strong); border-radius: var(--radius); }

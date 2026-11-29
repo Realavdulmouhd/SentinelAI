@@ -182,9 +182,9 @@ function ScoreMeter({ score, alert, uncertain }: { score: number; alert: number;
     <div className="score-meter" aria-label={`score ${score.toFixed(3)}`}>
       <div className="fill" style={{ width: `${score * 100}%`, background: color }} />
       {uncertain !== undefined && (
-        <div className="tick" style={{ left: `${uncertain * 100}%` }}><span>uncertain {uncertain.toFixed(2)}</span></div>
+        <div className={`tick below ${uncertain < 0.1 ? "start" : ""}`} style={{ left: `${uncertain * 100}%` }}><span>uncertain {fixed(uncertain, 3)}</span></div>
       )}
-      <div className="tick" style={{ left: `${alert * 100}%` }}><span>alert {alert.toFixed(2)}</span></div>
+      <div className={`tick ${alert < 0.1 ? "start" : alert > 0.9 ? "end" : ""}`} style={{ left: `${alert * 100}%` }}><span>alert {fixed(alert, 3)}</span></div>
     </div>
   );
 }

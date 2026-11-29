@@ -33,12 +33,13 @@ export function Evaluation() {
         <div className="table-wrap">
           <table>
             <thead>
-              <tr><th>Created</th><th>Experiment</th><th>Model version</th><th>Dataset</th><th className="num">PR-AUC</th><th className="num">Recall @ threshold</th><th className="num">FPR @ threshold</th></tr>
+              <tr><th>Created</th><th>Kind</th><th>Experiment</th><th>Model version</th><th>Dataset</th><th className="num">PR-AUC</th><th className="num">Recall @ threshold</th><th className="num">FPR @ threshold</th></tr>
             </thead>
             <tbody>
               {list.data.map((e) => (
                 <tr key={e.experiment_id} className={`clickable ${e.experiment_id === id ? "selected" : ""}`} onClick={() => setChosen(e.experiment_id)}>
                   <td className="mono">{e.created_at.slice(0, 19).replace("T", " ")}</td>
+                  <td>{label(e.kind)}</td>
                   <td className="mono faint">{e.experiment_id.slice(0, 8)}</td>
                   <td className="mono">{e.model_version}</td>
                   <td>{e.dataset}</td>
@@ -188,6 +189,13 @@ function ExperimentView({ e }: { e: Experiment }) {
         </Panel>
       </div>
 
+      {(e.categorizer.test_unseen_categories?.length ?? 0) > 0 && (
+        <p className="note">
+          Test attack categories absent from training, so the categorizer cannot name them:{" "}
+          {e.categorizer.test_unseen_categories?.map(label).join(", ")}. Detection of these flows
+          is reported in the per-category panel.
+        </p>
+      )}
       {e.categorizer.test_confusion && (
         <Panel title="Attack categorizer" aside={`macro F1 ${fixed(e.categorizer.test_macro_f1, 4)} on ${count(e.categorizer.test_support)} attack flows`}>
           <Matrix title="Category confusion matrix" labels={e.categorizer.categories.map(label)} rows={e.categorizer.test_confusion} />
@@ -199,7 +207,7 @@ function ExperimentView({ e }: { e: Experiment }) {
           <dl className="kv">
             <dt>Dataset</dt><dd>{e.dataset.name}</dd>
             {e.dataset.manifest && (<><dt>Source</dt><dd>{e.dataset.manifest.source}</dd><dt>Retrieved</dt><dd>{e.dataset.manifest.retrieved}</dd></>)}
-            <dt>Split</dt><dd>{e.split.method}, {String(e.dataset.split?.block_seconds ?? "")} s blocks</dd>
+            <dt>Split</dt><dd>{label(e.split.method)}{e.split.holdout_date ? ` (test day ${e.split.holdout_date})` : ""}, {String(e.dataset.split?.block_seconds ?? "")} s blocks</dd>
             <dt>Features</dt><dd>{e.features.used.length} used · {e.features.dropped_constant.length} constant dropped</dd>
           </dl>
           <div className="table-wrap" style={{ marginTop: 10 }}>
@@ -221,11 +229,11 @@ function ExperimentView({ e }: { e: Experiment }) {
           {e.dataset.load_reports?.length ? (
             <div className="table-wrap">
               <table>
-                <thead><tr><th>File</th><th className="num">Read</th><th className="num">Headers</th><th className="num">Non-finite</th><th className="num">Negative</th><th className="num">Duplicates</th><th className="num">Quarantined</th><th className="num">Kept</th></tr></thead>
+                <thead><tr><th>Day</th><th className="num">Read</th><th className="num">Headers</th><th className="num">Non-finite</th><th className="num">Negative</th><th className="num">Duplicates</th><th className="num">Quarantined</th><th className="num">Kept</th></tr></thead>
                 <tbody>
                   {e.dataset.load_reports.map((r) => (
                     <tr key={r.source}>
-                      <td className="mono">{r.source.split("_")[0]}</td>
+                      <td className="mono">{r.source.split("_")[0]?.split("-").slice(1).join("-")}</td>
                       <td className="num">{count(r.rows_read)}</td>
                       <td className="num">{count(r.repeated_header_rows)}</td>
                       <td className="num">{count(r.non_finite_rows)}</td>
