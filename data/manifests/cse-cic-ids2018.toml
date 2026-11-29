@@ -1,0 +1,33 @@
+schema = 1
+
+[dataset]
+name = "CSE-CIC-IDS2018 processed flows (CICFlowMeter)"
+source = "https://registry.opendata.aws/cse-cic-ids2018/"
+download = "https://cse-cic-ids2018.s3.ca-central-1.amazonaws.com/Processed%20Traffic%20Data%20for%20ML%20Algorithms/"
+terms = "Published by the Canadian Institute for Cybersecurity. Cite Sharafaldin, Lashkari and Ghorbani, ICISSP 2018. Redistribution terms are stated on https://www.unb.ca/cic/datasets/ids-2018.html and have not yet been confirmed for this project."
+retrieved = 2026-11-29
+
+[[files]]
+path = "Friday-02-03-2018_TrafficForML_CICFlowMeter.csv"
+size = 352368373
+sha256 = "d96f38e7496aba83475031e6fb8c6fdf1abf6aa1b71325a917798f3c7de93de1"
+
+[[files]]
+path = "Friday-16-02-2018_TrafficForML_CICFlowMeter.csv"
+size = 333723605
+sha256 = "1a4919faa0c49c7af97230b0c2d076eba23ee6dd81103a3801d51ac316355d8b"
+
+[[files]]
+path = "Thursday-15-02-2018_TrafficForML_CICFlowMeter.csv"
+size = 375945899
+sha256 = "fa2947a8256d81ee9103ae16139d62d0e17aa23e696ee80d9e76fb51c01c9c4b"
+
+[[files]]
+path = "Thursday-22-02-2018_TrafficForML_CICFlowMeter.csv"
+size = 382636202
+sha256 = "da33c927018274f9d49b145baa00e4ce0526c25b3b890b34c489e247b5e24544"
+
+[[files]]
+path = "Wednesday-14-02-2018_TrafficForML_CICFlowMeter.csv"
+size = 358223333
+sha256 = "acff8bc61376ee031d80878ee6099e0b1a87a1bd711d8068298421418c9f8147"
