@@ -52,7 +52,7 @@ export function Overview() {
             <span><i style={{ background: "#2b3a4c" }} />flows</span>
             <span><i style={{ background: "var(--uncertain)" }} />uncertain</span>
             <span><i style={{ background: "var(--high)" }} />model alerts</span>
-            <span className="mono">{data.timeline.bucket_seconds / 60}-min buckets · dataset clock</span>
+            <span className="mono">{data.timeline.bucket_seconds / 60}-min buckets · log scale · dataset clock</span>
           </span>
         }
       >
