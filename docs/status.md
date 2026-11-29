@@ -4,26 +4,35 @@ Updated 2026-11-29.
 
 **Phase:** 0, project establishment.
 
-## Done
+## Merged to `main`
 
-- Repository foundation: plan, architecture, protocol support matrix, ADR-0001 to ADR-0003,
-  related-work list, workflow, Apache-2.0 licence.
+- Plan, architecture, protocol support matrix, ADR-0001 to ADR-0003, related work, workflow,
+  Apache-2.0 licence.
 
-## In progress
+## In review
 
-- Python and C++ skeletons with CI.
+- PR #1 (`build/project-skeleton`):
+  - `sentinelai.manifest`: manifest parsing and size/SHA-256 verification; 26 unit tests.
+  - `sentinel::ByteReader`: bounds-checked big-endian reader; 6 unit tests.
+  - CI: Ruff, mypy and pytest on Python 3.11 and 3.13; dependency audit; GCC and Clang builds
+    with warnings as errors; ASan/UBSan build.
+  - Documentation corrections separating implemented from planned components.
+- `feat/packet-decoder`, stacked on PR #1:
+  - `sentinel::decode_ethernet`: rows marked implemented in the protocol support matrix; 19 test
+    cases under GCC, Clang and ASan/UBSan.
+  - libFuzzer target and a 60-second fuzzing job in CI.
 
-## Pending decisions
+## Planned next
 
-- Jira and Confluence site creation; backlog import.
+1. Capture reader on libpcap: PCAP and PCAPNG input, link type and timestamp precision checks.
+2. Branch protection on `main` with the CI checks required.
+3. Jira project `SAI`; backlog import; removal of `docs/backlog.md`.
+
+## Open questions
+
+- Unit of "traffic traces" in Engelen et al. (2021); requires the full text.
+- Licence terms of CIC-IDS2017, CTU-13 and NF-v3; require the publishers' pages.
 
 ## Blockers
 
 None.
-
-## Next
-
-1. Merge the project skeleton and CI.
-2. Configure repository protection and security settings.
-3. Import the backlog into Jira and delete `docs/backlog.md`.
-4. Packet decoder: Ethernet, VLAN, IPv4, IPv6, TCP, UDP, ICMP.
