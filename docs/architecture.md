@@ -33,7 +33,7 @@ flowchart LR
 
 | Component | Language | Responsibility | State |
 | --- | --- | --- | --- |
-| Capture reader | C++ | Read PCAP and PCAPNG through libpcap; report link type, snap length and timestamp precision | Planned |
+| Capture reader | C++ | Read PCAP and PCAPNG through libpcap; report link type, snap length and timestamp precision | Implemented (`sentinel::CaptureReader`) |
 | Packet decoder | C++ | Decode supported headers from untrusted bytes ([protocol support](protocol-support.md)) | Implemented ([protocol support](protocol-support.md)) |
 | Flow table | C++ | Bidirectional aggregation keyed by canonical 5-tuple; active and idle expiry; bounded memory | Planned |
 | Feature computation | C++ | Per-flow features defined in the feature specification | Planned |
