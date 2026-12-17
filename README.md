@@ -25,7 +25,8 @@ SentinelAI processes recorded data offline. It is not a real-time intrusion dete
 | HTTP API (`sentinelai.api`) | Implemented, tested |
 | Console: overview, traffic explorer, alerts, investigation, model evaluation, system (`frontend/`) | Implemented, component tests |
 | C++ packet decoder: Ethernet, VLAN, IPv4, IPv6, TCP, UDP, ICMP (`cpp/`) | Implemented, unit-tested, fuzzed in CI |
-| C++ capture reader, flow table, feature extraction | Planned (Milestone B) |
+| C++ capture reader (PCAP, PCAPNG) and bidirectional flow table (`cpp/`) | Implemented, unit-tested, sanitizer builds in CI |
+| C++ feature extraction and flow file writer | Planned (Milestone B) |
 | Cross-dataset and alert-budget experiments | Planned (Milestone D) |
 | Communication graph | Not available: the current data source has no endpoint addresses |
 
@@ -97,8 +98,9 @@ What these numbers do and do not show:
 ## Supported inputs
 
 - CSE-CIC-IDS2018 "Processed Traffic Data for ML Algorithms" CSV files (CICFlowMeter, 80 columns).
-- Packet captures: not yet. The decoder handles the protocols in
-  [protocol support](docs/protocol-support.md); the capture reader and flow table are next.
+- Packet captures: read, decoded and aggregated into flows by the C++ tools (protocols in
+  [protocol support](docs/protocol-support.md)), but not yet written as flow files or scored.
+  The flow file writer is next..
 
 ## Running it
 
