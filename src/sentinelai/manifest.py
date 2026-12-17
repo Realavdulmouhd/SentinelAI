@@ -56,6 +56,7 @@ class Manifest:
     terms: str
     retrieved: dt.date
     files: tuple[FileEntry, ...]
+    download: str | None = None
 
 
 class Status(enum.Enum):
@@ -132,7 +133,14 @@ def parse_manifest(text: str) -> Manifest:
             raise ManifestError(f"{where}: sha256 must be 64 hexadecimal characters")
         files.append(FileEntry(path=path, size=size, sha256=digest))
 
+    download = dataset.get("download")
+    if download is not None and (
+        not isinstance(download, str) or not download.startswith("https://")
+    ):
+        raise ManifestError("dataset: 'download' must be an https:// URL")
+
     return Manifest(
+        download=download,
         name=_require(dataset, "name", str, "dataset"),
         source=_require(dataset, "source", str, "dataset"),
         terms=_require(dataset, "terms", str, "dataset"),

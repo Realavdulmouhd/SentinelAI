@@ -2,37 +2,49 @@
 
 Updated 2026-11-29.
 
-**Phase:** 0, project establishment.
+**Milestone:** A (offline detection application) in review; B (native network processing) in
+progress.
 
-## Merged to `main`
+## On `main`
 
-- Plan, architecture, protocol support matrix, ADR-0001 to ADR-0003, related work, workflow,
-  Apache-2.0 licence.
+- Plan, architecture, ADRs, protocol support, workflow, licence.
+- Python package skeleton with dataset manifest verification; CI.
+- C++ bounds-checked reader and packet decoder (Ethernet, VLAN, IPv4, IPv6, TCP, UDP, ICMP),
+  fuzzed in CI.
 
 ## In review
 
-- PR #1 (`build/project-skeleton`):
-  - `sentinelai.manifest`: manifest parsing and size/SHA-256 verification; 26 unit tests.
-  - `sentinel::ByteReader`: bounds-checked big-endian reader; 6 unit tests.
-  - CI: Ruff, mypy and pytest on Python 3.11 and 3.13; dependency audit; GCC and Clang builds
-    with warnings as errors; ASan/UBSan build.
-  - Documentation corrections separating implemented from planned components.
-- `feat/packet-decoder`, stacked on PR #1:
-  - `sentinel::decode_ethernet`: rows marked implemented in the protocol support matrix; 19 test
-    cases under GCC, Clang and ASan/UBSan.
-  - libFuzzer target and a 60-second fuzzing job in CI.
+| Branch | Contents |
+| --- | --- |
+| `feat/offline-detection-app` | CSE-CIC-IDS2018 adapter with defect handling and label quarantine; schema validation; time-blocked and held-out-day splits; LR, RF and LightGBM baselines with isotonic calibration and validation-chosen thresholds; model bundles with integrity checks; detection events with TreeSHAP attributions; SQLite store with review workflow; FastAPI service; React console; static export and manual Pages workflow; end-to-end tests |
+| `feat/capture-reader` (#4) | libpcap capture reader, `sentinel-decode-stats`, tcpdump corpus check under sanitizers in CI |
+| `feat/flow-table` (#5, stacked on #4) | Bidirectional flow table with idle and active expiry, FIN handling and LRU eviction |
 
-## Planned next
+## Research findings so far
 
-1. Capture reader on libpcap: PCAP and PCAPNG input, link type and timestamp precision checks.
-2. Branch protection on `main` with the CI checks required.
-3. Jira project `SAI`; backlog import; removal of `docs/backlog.md`.
+- CSE-CIC-IDS2018 processed files: probable truncation at the Excel row limit, 12-hour
+  timestamps without AM/PM, and return-direction DoS-Hulk flows labelled benign (446,386 rows,
+  quarantined). Details in `docs/datasets/cse-cic-ids2018.md`.
+- Time-blocked results are near-perfect and depend partly on TCP-stack features that fingerprint
+  the testbed's hosts; removing them reduces LightGBM recall from 0.99997 to 0.9555.
+- Holding out 14 February (brute force absent from training) drops LightGBM recall to 0.252 at
+  0.051% FPR; the random forest still ranks those flows well (ROC-AUC 0.998), so the threshold,
+  not the ranking, fails to transfer.
 
-## Open questions
+## Pending decisions
 
-- Unit of "traffic traces" in Engelen et al. (2021); requires the full text.
-- Licence terms of CIC-IDS2017, CTU-13 and NF-v3; require the publishers' pages.
+- CSE-CIC-IDS2018 redistribution terms (blocks the public static console).
+- Jira project creation and backlog import.
 
 ## Blockers
 
-None.
+- The development environment cannot reach unb.ca, research.unsw.edu.au or the UQ dataset host,
+  so dataset terms and other datasets need manual retrieval.
+
+## Next
+
+1. Flow file writer and `sentinel-flows CAPTURE` producing the architecture's flow file contract.
+2. Python adapter for extractor flow files; score captures end to end.
+3. Per-flow comparison against tshark and Zeek on public captures.
+4. Leave-one-day-out evaluation over all days; first alert-budget experiment (C2).
+5. Browser end-to-end test of the console in CI.

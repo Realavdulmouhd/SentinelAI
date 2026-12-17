@@ -41,3 +41,12 @@ compile_commands.json
 .idea/
 .DS_Store
 Thumbs.db
+
+# Console build output and dependencies
+frontend/node_modules/
+frontend/dist/
+frontend/public/data/
+*.db
+*.db-wal
+*.db-shm
+frontend/tsconfig.tsbuildinfo
