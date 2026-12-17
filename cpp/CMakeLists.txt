@@ -34,7 +34,7 @@ endif()
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(PCAP REQUIRED IMPORTED_TARGET libpcap)
 
-add_library(sentinel_core STATIC src/decode.cpp)
+add_library(sentinel_core STATIC src/decode.cpp src/flow.cpp)
 target_include_directories(sentinel_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_features(sentinel_core PUBLIC cxx_std_20)
 target_link_libraries(sentinel_core PRIVATE sentinel_warnings)
@@ -66,7 +66,7 @@ if(SENTINEL_BUILD_TESTS)
     include(Catch)
 
     add_executable(sentinel_tests tests/test_byte_reader.cpp tests/test_decode.cpp
-                                  tests/test_capture.cpp)
+                                  tests/test_capture.cpp tests/test_flow.cpp)
     target_link_libraries(sentinel_tests PRIVATE sentinel_capture sentinel_warnings
                                                  Catch2::Catch2WithMain)
     catch_discover_tests(sentinel_tests)
