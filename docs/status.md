@@ -1,24 +1,29 @@
 # Project status
 
-Updated 2026-11-29.
+Updated 2026-12-17.
 
-**Milestone:** A (offline detection application) in review; B (native network processing) in
-progress.
+**Milestone:** A (offline detection application) merged; B (native network processing) in
+progresss.
 
 ## On `main`
 
 - Plan, architecture, ADRs, protocol support, workflow, licence.
-- Python package skeleton with dataset manifest verification; CI.
+- Dataset manifest verification; CI with lint, type checks, tests, dependency audit,
+  warnings-as-errors and sanitizer C++ builds, and fuzzing.
 - C++ bounds-checked reader and packet decoder (Ethernet, VLAN, IPv4, IPv6, TCP, UDP, ICMP),
   fuzzed in CI.
+- C++ libpcap capture reader and `sentinel-decode-stats`, run over the tcpdump test capture
+  corpus under sanitizers in CI.
+- C++ bidirectional flow table with idle and active expiry, FIN handling and LRU eviction.
+- Milestone A: CSE-CIC-IDS2018 adapter with defect handling and label quarantine; schema
+  validation; time-blocked and held-out-day splits; LR, RF and LightGBM baselines with isotonic
+  calibration and validation-chosen thresholds; model bundles with integrity checks; detection
+  events with TreeSHAP attributions; SQLite store with review workflow; FastAPI service; React
+  console; static export and manual Pages workflow; end-to-end tests.
 
 ## In review
 
-| Branch | Contents |
-| --- | --- |
-| `feat/offline-detection-app` | CSE-CIC-IDS2018 adapter with defect handling and label quarantine; schema validation; time-blocked and held-out-day splits; LR, RF and LightGBM baselines with isotonic calibration and validation-chosen thresholds; model bundles with integrity checks; detection events with TreeSHAP attributions; SQLite store with review workflow; FastAPI service; React console; static export and manual Pages workflow; end-to-end tests |
-| `feat/capture-reader` (#4) | libpcap capture reader, `sentinel-decode-stats`, tcpdump corpus check under sanitizers in CI |
-| `feat/flow-table` (#5, stacked on #4) | Bidirectional flow table with idle and active expiry, FIN handling and LRU eviction |
+None.
 
 ## Research findings so far
 
