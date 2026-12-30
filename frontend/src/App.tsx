@@ -1,6 +1,7 @@
 import { HashRouter, NavLink, Route, Routes, useLocation } from "react-router-dom";
 
 import { api, DATA_MODE } from "./api";
+import { DatasetCitation } from "./components/citation";
 import { useAsync } from "./components/ui";
 import { count } from "./format";
 import { Alerts } from "./pages/Alerts";
@@ -69,6 +70,9 @@ function Layout() {
   const title = location.pathname.startsWith("/alerts/") ? "Investigation" : TITLES[section] ?? "SentinelAI";
   return (
     <div className="shell">
+      <a className="skip" href="#content" onClick={(e) => { e.preventDefault(); document.getElementById("content")?.focus(); }}>
+        Skip to content
+      </a>
       <nav className="sidebar" aria-label="Main">
         <div className="brand">
           <svg className="brand-mark" viewBox="0 0 16 16" aria-hidden="true">
@@ -93,7 +97,7 @@ function Layout() {
           <h1>{title}</h1>
           <div className="spacer" />
         </header>
-        <main className="content">
+        <main className="content" id="content" tabIndex={-1}>
           <SourceBanner />
           <Routes>
             <Route path="/" element={<Overview />} />
@@ -105,6 +109,13 @@ function Layout() {
             <Route path="/system" element={<System />} />
             <Route path="*" element={<div className="empty">Page not found.</div>} />
           </Routes>
+          <footer className="foot">
+            <p>
+              {DATA_MODE === "static" && <><a href="../">SentinelAI project page</a> · </>}
+              code under Apache-2.0 · datasets keep their own terms
+            </p>
+            <DatasetCitation className="cite" />
+          </footer>
         </main>
       </div>
     </div>

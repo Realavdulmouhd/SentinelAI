@@ -1,5 +1,8 @@
 name: Deploy site
 
+# The console snapshot is built by static-console.yml, attached to a release by hand and pinned
+# here by URL and SHA-256, so a page deploy never drops the console and a console build never
+# touches the live site.
 on:
   push:
     branches: [main]
@@ -8,24 +11,54 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
+
+env:
+  CONSOLE_URL: ""
+  CONSOLE_SHA256: ""
 
 jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cp -R site _site
+      - name: Add the console snapshot
+        if: env.CONSOLE_URL != ''
+        run: |
+          curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 \
+            --max-filesize 52428800 --output console.tar.gz "$CONSOLE_URL"
+          echo "$CONSOLE_SHA256  console.tar.gz" | sha256sum --check --strict
+          tar --list --verbose --gzip --file console.tar.gz \
+            | awk '$1 !~ /^[-d]/ { print "not a file or directory: " $0; bad = 1 } END { exit bad }'
+          mkdir _site/console
+          tar --extract --gzip --file console.tar.gz --directory _site/console \
+            --no-same-owner --no-same-permissions
+          test -f _site/console/index.html
+          grep -q '/SentinelAI/console/assets/' _site/console/index.html
+      - name: Note the missing console
+        if: env.CONSOLE_URL == ''
+        run: echo "::notice::No console snapshot pinned; deploying the project page only."
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
+        with:
+          path: _site
+
   deploy:
-    runs-on: ubuntu-latest
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
-        with:
-          path: site
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

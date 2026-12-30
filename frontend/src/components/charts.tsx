@@ -202,7 +202,7 @@ export function Timeline({
           return (
             <g key={p.bucket}>
               <title>{`${time(p.bucket)}  flows ${p.flows}  alerts ${p.alerts}  uncertain ${p.uncertain}`}</title>
-              <rect x={x} y={ih - h} width={bw} height={h} fill="#2b3a4c" />
+              <rect x={x} y={ih - h} width={bw} height={h} className="timeline-flows" />
               <rect x={x} y={ih - ha - hu} width={bw} height={hu} fill="var(--uncertain)" />
               <rect x={x} y={ih - ha} width={bw} height={ha} fill="var(--high)" />
             </g>
@@ -236,7 +236,7 @@ export function Matrix({ labels, rows, title }: { labels: string[]; rows: number
                 <td
                   key={j}
                   className="num"
-                  style={{ background: `rgba(74,163,223,${(0.08 + 0.6 * (v / max)).toFixed(3)})` }}
+                  style={{ background: `color-mix(in srgb, var(--accent) ${(6 + 34 * (v / max)).toFixed(1)}%, transparent)` }}
                 >
                   {v.toLocaleString()}
                 </td>
