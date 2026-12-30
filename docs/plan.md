@@ -131,13 +131,13 @@ research question only if C1 error analysis shows that attributions explain tran
 
 ## 5. Datasets
 
-Facts marked *unverified* must be checked against the publisher's page during SAI dataset
+Facts marked *unverified* must be checked against the publisher's page during the dataset
 assessment before use.
 
 | Dataset | Primary reference | Official source | Notes |
 | --- | --- | --- | --- |
 | CIC-IDS2017 | Sharafaldin, Lashkari, Ghorbani, ICISSP 2018 | https://www.unb.ca/cic/datasets/ids-2017.html | Five days of testbed traffic, PCAP and CICFlowMeter CSV. Use the corrected labelling of Engelen et al. Licence terms *unverified*. |
-| CSE-CIC-IDS2018 | Same group | https://www.unb.ca/cic/datasets/ids-2018.html | Very large captures hosted on AWS. Documented errors (Liu et al., 2022). Subset or NF-v3 form only. |
+| CSE-CIC-IDS2018 | Same group | https://www.unb.ca/cic/datasets/ids-2018.html | Very large captures hosted on AWS. Documented errors (Liu et al., 2022). Milestone A uses the five processed CICFlowMeter CSV files listed in `data/manifests/cse-cic-ids2018.toml`, not the captures. |
 | UNSW-NB15 | Moustafa and Slay, MilCIS 2015 | https://research.unsw.edu.au/projects/unsw-nb15-dataset | Synthetic attacks mixed with normal traffic, PCAP and ground-truth table. Free for academic research with citation of the authors' papers; UNSW pages disagree on commercial use. |
 | CTU-13 | García et al., Computers & Security 2014 | https://www.stratosphereips.org/datasets-ctu13 | Thirteen botnet scenarios captured on a university network. Licence and PCAP coverage *unverified*. |
 | NF-v3 | Sarhan, Layeghy, Portmann et al. | https://staff.itee.uq.edu.au/marius/NIDS_datasets/ | Four datasets re-extracted from their original PCAPs with nProbe into one NetFlow feature set (53 features per the project page). Licence *unverified*; a CC BY 4.0 statement is reported by secondary sources. |
@@ -172,7 +172,7 @@ to end; components improve in later milestones rather than blocking earlier ones
 | Milestone | Delivers | State |
 | --- | --- | --- |
 | A. Offline detection application | Dataset adapter for CSE-CIC-IDS2018, schema validation, time-blocked splits, logistic regression / random forest / LightGBM baselines, calibration, thresholds, model bundle, detection events, SQLite store, API, console | Implemented; see `docs/status.md` |
-| B. Native network processing | libpcap capture reader, bidirectional flow table, feature computation in C++, flow files consumed by the same pipeline; comparison with CICFlowMeter and nProbe features | Decoder implemented; reader and flow table next |
+| B. Native network processing | libpcap capture reader, bidirectional flow table, feature computation in C++, flow files consumed by the same pipeline; comparison with CICFlowMeter and nProbe features | Decoder, capture reader and flow table implemented; flow files next |
 | C. Security monitoring | Traffic explorer, alert investigation, analyst review, system health; streaming replay (architecture stage B) | First versions in A; streaming not started |
 | D. Research evaluation | Held-out-day and cross-dataset experiments (C1), alert-budget evaluation (C2), throughput and memory benchmarks (C3), explanation analysis | Held-out-day and feature-ablation runs started |
 | E. Complete integration | PCAP → C++ flows → detection → console, tested end to end on public captures | Not started |
