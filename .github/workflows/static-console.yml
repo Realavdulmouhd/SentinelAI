@@ -1,9 +1,9 @@
 name: Static console
 
 # Builds the static console from source: downloads the dataset files listed in the manifest,
-# retrains the baseline, scores the test partition, exports a bounded snapshot and publishes it.
-# Manual trigger only: publishing derived dataset values requires the licence check recorded in
-# docs/datasets/cse-cic-ids2018.md.
+# retrains the baseline, scores the test partition, exports a bounded snapshot and packs it as a
+# workflow artifact. It does not deploy: pages.yml serves the snapshot once it is attached to a
+# release and pinned there.
 on:
   workflow_dispatch:
 
@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pages
+  group: static-console
   cancel-in-progress: false
 
 env:
@@ -47,19 +47,19 @@ jobs:
       - run: uv run sentinelai export-static --db build.db --bundle models/baseline --out frontend/public/data
       - working-directory: frontend
         run: npm ci && npm run build:static
-      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
+      - run: grep -q '/SentinelAI/console/assets/' frontend/dist/index.html
+      - name: Pack the snapshot
+        run: |
+          tar --sort=name --owner=0 --group=0 --numeric-owner --mtime='1970-01-01 00:00Z' \
+            --format=gnu --directory frontend/dist --create --file - . \
+            | gzip -n > console-snapshot.tar.gz
+          sha256sum console-snapshot.tar.gz | tee console-snapshot.tar.gz.sha256
+          echo "console-snapshot.tar.gz SHA-256: $(cut -d' ' -f1 console-snapshot.tar.gz.sha256)" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          path: frontend/dist
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-24.04
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+          name: console-snapshot
+          path: |
+            console-snapshot.tar.gz
+            console-snapshot.tar.gz.sha256
+          retention-days: 30
+          if-no-files-found: error
