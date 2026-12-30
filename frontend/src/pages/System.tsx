@@ -1,4 +1,5 @@
 import { api, DATA_MODE } from "../api";
+import { DatasetCitation } from "../components/citation";
 import { Failure, Loading, Panel, useAsync } from "../components/ui";
 import { count } from "../format";
 
@@ -33,6 +34,9 @@ export function System() {
           </dl>
         </Panel>
       )}
+      <Panel title="Dataset">
+        <DatasetCitation className="cite-text" />
+      </Panel>
     </div>
   );
 }

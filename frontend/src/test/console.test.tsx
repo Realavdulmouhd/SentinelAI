@@ -2,10 +2,12 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { type AlertDetail, type Overview as OverviewData, paginate } from "../api";
+import { type AlertDetail, type Health, type Overview as OverviewData, paginate } from "../api";
+import { App } from "../App";
 import { Alerts } from "../pages/Alerts";
 import { Investigation } from "../pages/Investigation";
 import { Overview } from "../pages/Overview";
+import { System } from "../pages/System";
 
 // Fixtures follow the API response shapes. Values are illustrative test data.
 const overview: OverviewData = {
@@ -55,6 +57,18 @@ const alert: AlertDetail = {
   benign_reference: { flow_pkts_s: { median: 12, p95: 90 } },
   thresholds: { alert: 0.8, uncertain: 0.4 },
 };
+
+const health: Health = {
+  status: "ok",
+  version: "0.1.0",
+  database_schema: 1,
+  model_loaded: true,
+  model_version: "m1",
+  flows: 1000,
+  last_run: null,
+};
+
+const DATASET_URL = "https://registry.opendata.aws/cse-cic-ids2018";
 
 function mockFetch(routes: Record<string, unknown>) {
   const fn = vi.fn(async (input: RequestInfo | URL) => {
@@ -138,5 +152,37 @@ describe("paginate", () => {
     const page = paginate([1, 2, 3, 4, 5], 2, 2);
     expect(page.items).toEqual([3, 4]);
     expect(page.total).toBe(5);
+  });
+});
+
+describe("System", () => {
+  it("cites the dataset and links to its AWS listing", async () => {
+    mockFetch({ "/api/v1/health": health });
+    render(<MemoryRouter><System /></MemoryRouter>);
+    const panel = (await screen.findByRole("heading", { name: "Dataset" })).closest(".panel") as HTMLElement;
+    expect(within(panel).getByRole("link", { name: DATASET_URL })).toHaveAttribute("href", DATASET_URL);
+    expect(within(panel).getByText(/accessed on 29 November 2026/)).toBeInTheDocument();
+    expect(within(panel).getByText(/ICISSP 2018/)).toBeInTheDocument();
+  });
+});
+
+describe("Layout", () => {
+  it("cites the dataset in the footer of every page", async () => {
+    mockFetch({ "/api/v1/overview": overview });
+    const { container } = render(<App />);
+    const footer = container.querySelector(".foot") as HTMLElement;
+    expect(within(footer).getByRole("link", { name: DATASET_URL })).toHaveAttribute("href", DATASET_URL);
+    expect(within(footer).getByText(/datasets keep their own terms/)).toBeInTheDocument();
+    await screen.findByText("Flows processed");
+  });
+
+  it("moves focus to the main region from the skip link without changing the route", async () => {
+    mockFetch({ "/api/v1/overview": overview });
+    render(<App />);
+    const before = window.location.hash;
+    screen.getByRole("link", { name: "Skip to content" }).click();
+    expect(document.activeElement).toBe(screen.getByRole("main"));
+    expect(window.location.hash).toBe(before);
+    await screen.findByText("Flows processed");
   });
 });

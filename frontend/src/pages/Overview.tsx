@@ -41,7 +41,7 @@ export function Overview() {
         <Kpi title="Model alerts" value={compact(f.model_alert)} sub={pct(f.model_alert / f.total, 2) + " of flows"} tone="sev-high" />
         <Kpi title="Uncertain" value={compact(f.uncertain)} sub="between thresholds" tone="v-uncertain" />
         <Kpi title="Open alerts" value={compact(data.alerts.open)} sub="new · investigating · unresolved" />
-        <Kpi title="Ingest throughput" value={throughput ? `${compact(throughput)}/s` : "–"} sub={lastRun ? `last run ${duration((lastRun.seconds ?? 0) * 1e6)}` : "no completed run"} />
+        <Kpi title="Ingest throughput" value={throughput ? `${compact(throughput)}/s` : "-"} sub={lastRun ? `last run ${duration((lastRun.seconds ?? 0) * 1e6)}` : "no completed run"} />
         <Kpi title="Model" value={<span style={{ fontSize: 13 }}>{data.model?.model_version ?? "none loaded"}</span>} sub={data.model ? `alert ≥ ${data.model.thresholds.alert.toFixed(3)}` : undefined} />
       </div>
 
@@ -49,7 +49,7 @@ export function Overview() {
         title="Flow timeline"
         aside={
           <span className="legend">
-            <span><i style={{ background: "#2b3a4c" }} />flows</span>
+            <span><i className="flows" />flows</span>
             <span><i style={{ background: "var(--uncertain)" }} />uncertain</span>
             <span><i style={{ background: "var(--high)" }} />model alerts</span>
             <span className="mono">{data.timeline.bucket_seconds / 60}-min buckets · log scale · dataset clock</span>
@@ -153,7 +153,7 @@ export function Overview() {
                   <td className={r.status === "completed" ? "ok" : r.status === "failed" ? "bad" : "warn"}>{r.status}</td>
                   <td className="num">{count(r.flows)}</td>
                   <td className="num">{count(r.events)}</td>
-                  <td className="num">{r.seconds ? duration(r.seconds * 1e6) : "–"}</td>
+                  <td className="num">{r.seconds ? duration(r.seconds * 1e6) : "-"}</td>
                 </tr>
               ))}
             </tbody>
