@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: Cite this software with the metadata below.
+title: SentinelAI
+type: software
+authors:
+  - family-names: Suleiman
+    given-names: Abdulrahman
+    orcid: https://orcid.org/0009-0008-8213-2555
+version: 0.1.0
+date-released: 2026-12-17
+license: Apache-2.0
+repository-code: https://github.com/Realavdulmouhd/SentinelAI
+url: https://asuleiman.com/SentinelAI/
+abstract: >-
+  SentinelAI is a flow-level network intrusion detection research system. It trains calibrated
+  classifiers on network flow records, turns their output into reviewable detection events, and
+  presents flows, alerts, explanations and experiment results in a security operations console.
+  A C++ packet decoder is the first part of a native flow extractor that will replace the current
+  dataset adapter.
+references:
+  - type: data
+    title: A Realistic Cyber Defense Dataset (CSE-CIC-IDS2018)
+    authors:
+      - name: Canadian Institute for Cybersecurity, University of New Brunswick
+      - name: Communications Security Establishment
+    url: https://registry.opendata.aws/cse-cic-ids2018
+    date-accessed: 2026-11-29
+  - type: conference-paper
+    title: Toward Generating a New Intrusion Detection Dataset and Intrusion Traffic Characterization
+    authors:
+      - family-names: Sharafaldin
+        given-names: I.
+      - family-names: Lashkari
+        given-names: A. H.
+      - family-names: Ghorbani
+        given-names: A. A.
+    conference:
+      name: ICISSP 2018
+    year: 2018

@@ -145,8 +145,8 @@ builds, and a fuzzing job.
   server to a network.
 - Model bundles contain LightGBM text models and JSON, not pickle, and are checked against
   recorded SHA-256 digests before loading.
-- Raw datasets stay outside the repository. Redistribution terms for CSE-CIC-IDS2018 are not yet
-  confirmed, so no derived data is published.
+- Raw datasets stay outside the repository because of their size. CSE-CIC-IDS2018 may be
+  redistributed with a citation; see [Citing](#citing).
 
 ## Documentation
 
@@ -161,6 +161,16 @@ builds, and a fuzzing job.
 | [docs/decisions/](docs/decisions/) | Architecture Decision Records |
 | [docs/status.md](docs/status.md) | Current state and next work |
 | [docs/journal.md](docs/journal.md) | Engineering journal |
+
+## Citing
+
+Cite the software with [`CITATION.cff`](CITATION.cff) (GitHub shows it as "Cite this
+repository"). Results from CSE-CIC-IDS2018 also cite the dataset and its paper:
+
+- A Realistic Cyber Defense Dataset (CSE-CIC-IDS2018) was accessed on 29 November 2026 from
+  https://registry.opendata.aws/cse-cic-ids2018.
+- I. Sharafaldin, A. H. Lashkari and A. A. Ghorbani, "Toward Generating a New Intrusion
+  Detection Dataset and Intrusion Traffic Characterization," ICISSP 2018.
 
 ## Licence
 

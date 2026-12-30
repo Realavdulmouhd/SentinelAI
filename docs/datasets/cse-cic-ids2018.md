@@ -15,12 +15,18 @@
 ## Terms
 
 The registry entry asks users to cite the dataset as "A Realistic Cyber Defense Dataset
-(CSE-CIC-IDS2018)", accessed from the registry URL. Redistribution terms are published on
-https://www.unb.ca/cic/datasets/ids-2018.html; that page could not be retrieved from the
-development environment, so the terms are **unconfirmed**. Until they are confirmed:
+(CSE-CIC-IDS2018)", accessed from the registry URL. The publisher's page,
+https://www.unb.ca/cic/datasets/ids-2018.html, lets anyone redistribute, republish and mirror the
+dataset in any form, provided any use or redistribution cites the dataset and links to its AWS
+listing. Derived values, such as the static console's, may therefore be published with this
+citation:
 
-- raw and processed files stay out of the repository;
-- the static console, which publishes derived flow values, is not deployed.
+- A Realistic Cyber Defense Dataset (CSE-CIC-IDS2018) was accessed on 29 November 2026 from
+  https://registry.opendata.aws/cse-cic-ids2018.
+- I. Sharafaldin, A. H. Lashkari and A. A. Ghorbani, "Toward Generating a New Intrusion
+  Detection Dataset and Intrusion Traffic Characterization," ICISSP 2018.
+
+Raw and processed files stay out of the repository because of their size.
 
 ## Files and content
 

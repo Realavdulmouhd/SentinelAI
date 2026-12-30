@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-12-17.
+Updated 2026-12-30.
 
 **Milestone:** A (offline detection application) merged; B (native network processing) in
 progresss.
@@ -38,13 +38,12 @@ None.
 
 ## Pending decisions
 
-- CSE-CIC-IDS2018 redistribution terms (blocks the public static console).
-- Jira project creation and backlog import.
+None. The CSE-CIC-IDS2018 terms allow publishing derived values with a citation
+(`docs/datasets/cse-cic-ids2018.md`).
 
 ## Blockers
 
-- The development environment cannot reach unb.ca, research.unsw.edu.au or the UQ dataset host,
-  so dataset terms and other datasets need manual retrieval.
+None.
 
 ## Next
 
