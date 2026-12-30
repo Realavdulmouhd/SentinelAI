@@ -1,14 +1,13 @@
 # Initial backlog
 
-Seed list for the Jira `SAI` project. Jira assigns its own keys on import; after import this file
-is deleted and Jira becomes the only backlog.
+Seed list from the start of the project. Open items now live as GitHub issues.
 
 ## Epic: Project establishment (Phase 0)
 
 | Item | Type | Acceptance criteria |
 | --- | --- | --- |
 | Configure repository | Task | Public, Apache-2.0, `main` default and protected, description and topics set, private vulnerability reporting and secret scanning enabled |
-| Configure Jira, Confluence and GitHub integration | Task | Project `SAI` with Scrum board; GitHub for Jira connected; a commit containing an issue key appears on that issue |
+| Configure GitHub issue tracking | Task | Labels, milestones and issue forms in place; a commit with `Refs #<n>` appears on that issue |
 | Python and C++ project skeletons | Task | Installable package with one tested module; CMake project with one tested library; builds from a clean checkout |
 | Continuous integration | Task | Lint, type check, tests, C++ warnings-as-errors build, sanitizer build and fuzz smoke run on every pull request, with least-privilege permissions |
 | Verify remote build environments | Spike | Python and C++ build and tests run on Cloud Shell and Kaggle; findings recorded |

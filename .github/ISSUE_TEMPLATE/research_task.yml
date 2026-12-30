@@ -1,0 +1,40 @@
+name: Research task
+description: A question to answer or a piece of work with acceptance criteria.
+labels: [research]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+    validations:
+      required: true
+  - type: textarea
+    id: method
+    attributes:
+      label: Method
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: Data
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+    validations:
+      required: true
+  - type: dropdown
+    id: milestone
+    attributes:
+      label: Milestone
+      options:
+        - B. Native network processing
+        - C. Security monitoring
+        - D. Research evaluation
+        - E. Complete integration
+        - F. Release
+    validations:
+      required: true
