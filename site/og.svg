@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#111315"/>
+  <rect x="80" y="80" width="1040" height="1" fill="#2b2f34"/>
+  <g font-family="ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace" font-size="22" fill="#9097a0">
+    <text x="80" y="140">0x00</text>
+  </g>
+  <g font-family="-apple-system, 'Segoe UI', Inter, Helvetica, Arial, sans-serif">
+    <text x="80" y="270" font-size="96" font-weight="600" letter-spacing="-2" fill="#e7e8ea">SentinelAI</text>
+    <text x="80" y="340" font-size="36" fill="#b6bac0">Flow-level network intrusion detection research</text>
+  </g>
+  <rect x="80" y="420" width="96" height="16" fill="#86acdf"/>
+  <rect x="184" y="420" width="160" height="16" fill="#d6a448"/>
+  <rect x="352" y="420" width="128" height="16" fill="#e3917a"/>
+  <rect x="488" y="420" width="240" height="16" fill="#2b2f34"/>
+  <g font-family="ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace" font-size="22" fill="#9097a0">
+    <text x="80" y="550">asuleiman.com/SentinelAI</text>
+  </g>
+</svg>
