@@ -10,7 +10,7 @@ version: 0.1.0
 date-released: 2026-12-17
 license: Apache-2.0
 repository-code: https://github.com/Realavdulmouhd/SentinelAI
-url: https://asuleiman.com/SentinelAI/
+url: https://portfolio.asuleiman.com/SentinelAI/
 abstract: >-
   SentinelAI is a flow-level network intrusion detection research system. It trains calibrated
   classifiers on network flow records, turns their output into reviewable detection events, and
