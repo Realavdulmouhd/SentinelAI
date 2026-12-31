@@ -20,6 +20,11 @@ from sentinelai.api import MAX_PAGE_SIZE, create_app
 MAX_ALERTS_PER_CATEGORY = 150
 
 
+def _ordinal(n: int) -> str:
+    suffix = "th" if n % 100 in (11, 12, 13) else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{suffix}"
+
+
 def _write(path: Path, payload: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8")
@@ -102,7 +107,8 @@ def export_static(db: Path, bundle: Path | None, out: Path, max_flows: int = 500
             "generated_at": dt.datetime.now(dt.UTC).isoformat(),
             "flows_included": len(sampled),
             "flows_total": total_flows,
-            "flow_sampling": f"every {stride}th flow by time, plus flows behind included alerts",
+            "flow_sampling": f"every {_ordinal(stride)} flow by time, "
+            "plus flows behind included alerts",
             "alerts_included": len(alerts),
             "alerts_total": sum(overview["alerts"]["by_review_status"].values()),
             "alert_sampling": f"up to {MAX_ALERTS_PER_CATEGORY} highest-scoring model alerts per "

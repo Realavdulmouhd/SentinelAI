@@ -100,6 +100,16 @@ describe("Overview", () => {
     expect(within(fp).getByText("4")).toBeInTheDocument();
     expect(screen.getByText("500/s")).toBeInTheDocument();
   });
+
+  it.each([
+    [0.019047619047619053, "alert ≥ 0.019"],
+    [0.00042, "alert ≥ 4.2e-4"],
+  ])("shows the alert threshold %s without rounding it to zero", async (alertAt, text) => {
+    const model = { ...overview.model!, thresholds: { alert: alertAt, uncertain: 0 } };
+    mockFetch({ "/api/v1/overview": { ...overview, model } });
+    render(<MemoryRouter><Overview /></MemoryRouter>);
+    expect(await screen.findByText(text)).toBeInTheDocument();
+  });
 });
 
 describe("Alerts", () => {

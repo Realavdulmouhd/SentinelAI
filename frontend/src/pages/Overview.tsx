@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { api, type Severity } from "../api";
 import { HBars, Timeline } from "../components/charts";
 import { Empty, Failure, Kpi, Loading, Panel, useAsync } from "../components/ui";
-import { bytes, compact, count, duration, label, pct, protocolName } from "../format";
+import { bytes, compact, count, duration, fixed, label, pct, protocolName } from "../format";
 
 const SEVERITIES: Severity[] = ["critical", "high", "medium", "low"];
 
@@ -42,7 +42,7 @@ export function Overview() {
         <Kpi title="Uncertain" value={compact(f.uncertain)} sub="between thresholds" tone="v-uncertain" />
         <Kpi title="Open alerts" value={compact(data.alerts.open)} sub="new · investigating · unresolved" />
         <Kpi title="Ingest throughput" value={throughput ? `${compact(throughput)}/s` : "-"} sub={lastRun ? `last run ${duration((lastRun.seconds ?? 0) * 1e6)}` : "no completed run"} />
-        <Kpi title="Model" value={<span style={{ fontSize: 13 }}>{data.model?.model_version ?? "none loaded"}</span>} sub={data.model ? `alert ≥ ${data.model.thresholds.alert.toFixed(3)}` : undefined} />
+        <Kpi title="Model" value={<span style={{ fontSize: 13 }}>{data.model?.model_version ?? "none loaded"}</span>} sub={data.model ? `alert ≥ ${fixed(data.model.thresholds.alert)}` : undefined} />
       </div>
 
       <Panel
