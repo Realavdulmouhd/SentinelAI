@@ -3,12 +3,16 @@
 A bundle is a directory holding LightGBM text models and a `bundle.json` manifest. Text models and
 JSON avoid pickle, so loading a bundle never executes code from the files. The manifest records the
 SHA-256 of each model file, and loading fails if a file has changed.
+
+LightGBM does not check the node references in a text model, and a bad one makes TreeSHAP write
+outside its buffers (CVE-2026-92786). Loading therefore checks every tree before it is used.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -31,6 +35,72 @@ class BundleError(ValueError):
 
 def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def _load_booster(text: str, name: str) -> lgb.Booster:
+    # The check reads the text itself: LightGBM can already crash while it loads a bad tree.
+    try:
+        _check_trees(text)
+    except (KeyError, ValueError) as exc:
+        raise BundleError(f"{name} is not a valid model: {exc}") from exc
+    return lgb.Booster(model_str=text)
+
+
+def _check_trees(text: str) -> None:
+    head, mark, rest = text.partition("\nTree=0\n")
+    body, end, _ = ("Tree=0\n" + rest).partition("end of trees\n")
+    if not mark or not end or "\r" in text or not text.isascii():
+        raise ValueError("unexpected layout")
+    header = _fields(head)
+    features = _integers(header["max_feature_idx"])[0] + 1
+    # LightGBM finds each tree by these sizes, so they must describe the same blocks read here.
+    start = 0
+    for index, size in enumerate(_integers(header["tree_sizes"])):
+        block = body[start : start + size]
+        first, _, lines = block.partition("\n")
+        if first != f"Tree={index}" or "\nTree=" in block or not block.endswith("\n"):
+            raise ValueError(f"tree {index} does not match its recorded size")
+        if not _is_tree(_fields(lines), features):
+            raise ValueError(f"tree {index} has invalid node references")
+        start += size
+    if start != len(body):
+        raise ValueError("trees do not match their recorded sizes")
+
+
+def _fields(text: str) -> dict[str, str]:
+    pairs = [line.split("=", 1) for line in text.split("\n") if "=" in line]
+    fields = {key: value for key, value in pairs}
+    if len(fields) != len(pairs):
+        raise ValueError("repeated field")
+    return fields
+
+
+def _integers(text: str) -> list[int]:
+    values = text.split(" ") if text else []
+    if any(re.fullmatch(r"-?[0-9]{1,9}", value) is None for value in values):
+        raise ValueError("expected integers")
+    return [int(value) for value in values]
+
+
+def _is_tree(fields: dict[str, str], features: int) -> bool:
+    # The features are all numeric and the trees are plain, so other kinds are refused.
+    if fields["num_cat"] != "0" or fields.get("is_linear", "0") != "0":
+        return False
+    (leaves,) = _integers(fields["num_leaves"])
+    if leaves == 1:
+        return True
+    left = _integers(fields["left_child"])
+    right = _integers(fields["right_child"])
+    split = _integers(fields["split_feature"])
+    if any(len(values) != leaves - 1 for values in (left, right, split)):
+        return False
+    # Inner nodes count up from 0, and leaf n is stored as -(n + 1). Every node except the root,
+    # and every leaf, is the child of exactly one node that comes before it.
+    if sorted(left + right) != [*range(-leaves, 0), *range(1, leaves - 1)]:
+        return False
+    if any(0 <= child <= node for side in (left, right) for node, child in enumerate(side)):
+        return False
+    return all(0 <= feature < features for feature in split)
 
 
 @dataclass(frozen=True, slots=True)
@@ -148,8 +218,10 @@ class Bundle:
         if DETECTOR_FILE not in texts:
             raise BundleError("bundle has no detector model")
 
-        detector = lgb.Booster(model_str=texts[DETECTOR_FILE])
+        detector = _load_booster(texts[DETECTOR_FILE], DETECTOR_FILE)
         categorizer = (
-            lgb.Booster(model_str=texts[CATEGORIZER_FILE]) if CATEGORIZER_FILE in texts else None
+            _load_booster(texts[CATEGORIZER_FILE], CATEGORIZER_FILE)
+            if CATEGORIZER_FILE in texts
+            else None
         )
         return cls(manifest, detector, categorizer)
