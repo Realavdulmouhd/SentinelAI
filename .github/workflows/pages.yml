@@ -17,8 +17,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  CONSOLE_URL: ""
-  CONSOLE_SHA256: ""
+  CONSOLE_URL: "https://github.com/Realavdulmouhd/SentinelAI/releases/download/console-snapshot-1/console-snapshot.tar.gz"
+  CONSOLE_SHA256: "97a3dcfb23c02663094fb497c412b6682eb9e23e124cb675469dda0603e4d03d"
 
 jobs:
   build:
